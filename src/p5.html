@@ -1,6 +1,6 @@
 <!--title-->Prototipo 5 · Simulador del monto a reembolsar · ReembolsaYa<!--/title-->
 <!--css-->
-.res{background:linear-gradient(160deg,#0B807C,#0E9F9A);color:#fff;border-radius:18px;padding:18px;text-align:center}
+.res{background:linear-gradient(160deg,#086764,#0A7A76);color:#fff;border-radius:18px;padding:18px;text-align:center}
 .res .v{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
 .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#e3e8ee;margin:10px 0 6px}
 .bar i{display:block;height:100%}
@@ -68,7 +68,7 @@ function info(k){$('#iT').textContent=INFO[k][0];$('#iD').textContent=INFO[k][1]
 function calc(){const p=PLAN[plan],m=M,t=TOPE[$('#tipo').value];
  const rec=Math.min(m,t),exc=m-rec,base=Math.max(rec-p.ded,0),ded=rec-base,dev=+(base*p.cob).toFixed(2),coa=+(base-dev).toFixed(2);
  $('#out').textContent=soles(dev);$('#pct').textContent=Math.round(dev/m*100)+' % de lo que pagaste · abono estimado en 10 días o menos';
- const seg=[[dev,'#0E9F9A','Te devolvemos'],[coa,'#8fb3d9','Coaseguro (tu parte)'],[ded,'#F2B544','Deducible'],[exc,'#E07A7A','Exceso sobre el tarifario']];
+ const seg=[[dev,'#0A7A76','Te devolvemos'],[coa,'#8fb3d9','Coaseguro (tu parte)'],[ded,'#F2B544','Deducible'],[exc,'#E07A7A','Exceso sobre el tarifario']];
  $('#bar').innerHTML=seg.map(s=>s[0]>0?`<i style="width:${s[0]/m*100}%;background:${s[1]}"></i>`:'').join('');
  $('#leg').innerHTML=seg.map(s=>`<span><i style="background:${s[1]}"></i>${s[2]}: <b>${soles(s[0])}</b></span>`).join('');
  $('#lines').innerHTML=`<div class="ln"><span>Pagaste</span><b>${soles(m)}</b></div>
