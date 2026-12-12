@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prototipo 1 · Ingreso seguro y validación en SUNAT · ReembolsaYa</title><style>:root{
-  --navy:#0F2A4A; --navy2:#173B66; --teal:#0E9F9A; --teal2:#0B807C; --mint:#E3F6F4;
+  --navy:#0F2A4A; --navy2:#173B66; --teal:#0A7A76; --teal2:#086764; --mint:#E3F6F4;
   --bg:#EEF2F6; --card:#FFFFFF; --ink:#16202B; --muted:#5F6B7A; --line:#DCE3EA;
-  --green:#1C8C4E; --green-bg:#E5F5EC; --amber:#B9770E; --amber-bg:#FDF3DF;
-  --red:#C93838; --red-bg:#FBE9E9; --blue:#2F6FD6; --blue-bg:#E8F0FD;
+  --green:#13703D; --green-bg:#E5F5EC; --amber:#875606; --amber-bg:#FDF3DF;
+  --red:#B02929; --red-bg:#FBE9E9; --blue:#1E5BBF; --blue-bg:#E8F0FD;
   --r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -128,7 +128,7 @@ input,select{font:inherit;color:inherit}
     <section class="view" id="otp" data-noapp style="background:#fff;padding-top:28px">
       <div class="h2">Verifica que eres tú</div>
       <p class="muted">Enviamos un código de 6 dígitos por SMS al celular terminado en <b>•••• 482</b>. Vence en <b id="otpTimer">04:59</b>.</p>
-      <div class="otp" id="otpBox"></div>
+      <div class="otp" id="otpBox" role="group" aria-label="Código de verificación de 6 dígitos"></div>
       <div id="otpErr" class="banner r" style="display:none">El código no es correcto. Revisa el SMS e inténtalo otra vez.</div>
       <button class="btn" onclick="checkOtp()">Verificar</button>
       <button class="btn ghost" onclick="fillOtp()">Usar el código de prueba</button>
@@ -162,11 +162,11 @@ input,select{font:inherit;color:inherit}
           <button class="chip" data-s="ruc">CA2 · A nombre de otro RUC</button>
           <button class="chip" data-s="down">CA3 · SUNAT no responde</button>
         </div></div>
-      <div class="field"><label>Tipo de comprobante</label><select id="tipo"><option>Factura electrónica</option><option>Boleta de venta electrónica</option><option>Recibo por honorarios electrónico</option></select></div>
-      <div class="field"><label>RUC del emisor (clínica o farmacia)</label><input id="rucE" value="20517738204"></div>
-      <div class="row"><div class="field" style="flex:1"><label>Serie</label><input id="serie" value="F001"></div><div class="field" style="flex:1.4"><label>Número</label><input id="num" value="004512"></div></div>
-      <div class="row"><div class="field" style="flex:1"><label>Fecha de emisión</label><input id="fec" value="02/12/2026"></div><div class="field" style="flex:1"><label>Importe total</label><input id="imp" value="S/ 180.00"></div></div>
-      <div class="field"><label>RUC del adquiriente (a nombre de)</label><input id="rucA" value="20601234561"></div>
+      <div class="field"><label for="tipo">Tipo de comprobante</label><select id="tipo"><option>Factura electrónica</option><option>Boleta de venta electrónica</option><option>Recibo por honorarios electrónico</option></select></div>
+      <div class="field"><label for="rucE">RUC del emisor (clínica o farmacia)</label><input id="rucE" value="20517738204"></div>
+      <div class="row"><div class="field" style="flex:1"><label for="serie">Serie</label><input id="serie" value="F001"></div><div class="field" style="flex:1.4"><label for="num">Número</label><input id="num" value="004512"></div></div>
+      <div class="row"><div class="field" style="flex:1"><label for="fec">Fecha de emisión</label><input id="fec" value="02/12/2026"></div><div class="field" style="flex:1"><label for="imp">Importe total</label><input id="imp" value="S/ 180.00"></div></div>
+      <div class="field"><label for="rucA">RUC del adquiriente (a nombre de)</label><input id="rucA" value="20601234561"></div>
       <button class="btn" onclick="validar()">Consultar en SUNAT</button>
     </section>
 
@@ -197,19 +197,19 @@ document.addEventListener('DOMContentLoaded',()=>{const v=document.querySelector
 </script><script>let esc='ok', retryT=null;
 $$('#scen .chip').forEach(c=>c.onclick=()=>{$$('#scen .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');esc=c.dataset.s;$('#rucA').value=esc==='ruc'?'10457812369':'20601234561'});
 function login(){const d=$('#dni').value.trim(),p=$('#pwd').value;if(!/^\d{8}$/.test(d)||p!=='Demo2026'){$('#loginErr').style.display='flex';return}$('#loginErr').style.display='none';go('otp');buildOtp();startTimer()}
-function buildOtp(){const b=$('#otpBox');b.innerHTML='';for(let i=0;i<6;i++){const x=document.createElement('input');x.maxLength=1;x.inputMode='numeric';x.oninput=()=>{if(x.value&&x.nextSibling)x.nextSibling.focus()};b.appendChild(x)}b.firstChild.focus()}
+function buildOtp(){const b=$('#otpBox');b.innerHTML='';for(let i=0;i<6;i++){const x=document.createElement('input');x.maxLength=1;x.inputMode='numeric';x.setAttribute('aria-label','Dígito '+(i+1)+' de 6 del código');x.autocomplete='one-time-code';x.oninput=()=>{if(x.value&&x.nextSibling)x.nextSibling.focus()};b.appendChild(x)}b.firstChild.focus()}
 function fillOtp(){'482913'.split('').forEach((d,i)=>$$('#otpBox input')[i].value=d)}
 let tm;function startTimer(){let s=299;clearInterval(tm);tm=setInterval(()=>{s--;$('#otpTimer').textContent='0'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)clearInterval(tm)},1000)}
 function checkOtp(){const v=$$('#otpBox input').map(i=>i.value).join('');if(v!=='482913'){$('#otpErr').style.display='flex';return}clearInterval(tm);go('home');$('#idleMsg').style.display='none';armarInactividad();document.querySelector('.status').style.background='var(--navy)';toast('Ingreso verificado con doble factor.')}
 function validar(){go('wait');clearInterval(retryT);setTimeout(()=>{render();go('res')},1400)}
 function render(){const s=$('#serie').value+'-'+$('#num').value;let c,d,a;
- if(esc==='ok'){c=`<div class="res-ico" style="background:var(--green-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1C8C4E" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div class="h2">Comprobante válido</div><p class="muted">SUNAT confirma que el comprobante existe y está aceptado.</p><span class="pill g" style="margin-top:8px">Válido en SUNAT</span>`;
+ if(esc==='ok'){c=`<div class="res-ico" style="background:var(--green-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#13703D" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div class="h2">Comprobante válido</div><p class="muted">SUNAT confirma que el comprobante existe y está aceptado.</p><span class="pill g" style="margin-top:8px">Válido en SUNAT</span>`;
   d=`<div class="kv"><span>Comprobante</span><b>${s}</b></div><div class="kv"><span>Emisor</span><b>Clínica San Gabriel S.A.C.</b></div><div class="kv"><span>A nombre de</span><b>Nexo Salud S.A. EPS ✓</b></div><div class="kv"><span>Importe</span><b>${$('#imp').value}</b></div><div class="kv"><span>Estado en SUNAT</span><b style="color:var(--green)">Aceptado</b></div>`;
   a=`<button class="btn" onclick="toast('Comprobante adjuntado a tu solicitud de reembolso.')">Usar este comprobante</button>`}
- else if(esc==='ruc'){c=`<div class="res-ico" style="background:var(--red-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C93838" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="h2">El comprobante no está a nombre de la EPS</div><p class="muted">Es válido en SUNAT, pero fue emitido a nombre de otra persona o empresa.</p><span class="pill r" style="margin-top:8px">No se puede usar</span>`;
+ else if(esc==='ruc'){c=`<div class="res-ico" style="background:var(--red-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B02929" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="h2">El comprobante no está a nombre de la EPS</div><p class="muted">Es válido en SUNAT, pero fue emitido a nombre de otra persona o empresa.</p><span class="pill r" style="margin-top:8px">No se puede usar</span>`;
   d=`<div class="kv"><span>A nombre de</span><b style="color:var(--red)">RUC ${$('#rucA').value}</b></div><div class="kv"><span>Debe estar a nombre de</span><b>Nexo Salud S.A. EPS</b></div><div class="kv"><span>RUC correcto</span><b>20601234561</b></div><div class="banner a" style="margin-top:8px">Pide a la clínica que anule este comprobante y emita una factura a nombre de Nexo Salud S.A. EPS. Muestra este mensaje en caja.</div>`;
   a=`<button class="btn" onclick="toast('Datos de facturación copiados: Nexo Salud S.A. EPS · RUC 20601234561')">Copiar datos de facturación</button><button class="btn ghost" data-go="form">Validar otro comprobante</button>`}
- else{c=`<div class="res-ico" style="background:var(--amber-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B9770E" stroke-width="3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="h2">Validación pendiente</div><p class="muted">SUNAT no respondió a tiempo. Tu comprobante quedó guardado y lo validaremos automáticamente.</p><span class="pill a" style="margin-top:8px">Pendiente</span>`;
+ else{c=`<div class="res-ico" style="background:var(--amber-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#875606" stroke-width="3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="h2">Validación pendiente</div><p class="muted">SUNAT no respondió a tiempo. Tu comprobante quedó guardado y lo validaremos automáticamente.</p><span class="pill a" style="margin-top:8px">Pendiente</span>`;
   d=`<div class="kv"><span>Comprobante</span><b>${s}</b></div><div class="kv"><span>Próximo reintento</span><b id="cd">en 0:30</b></div><div class="kv"><span>Intentos</span><b id="tries">1 de 5</b></div><p class="muted" style="margin-top:6px">Puedes continuar con tu solicitud; te avisaremos por WhatsApp cuando el comprobante quede validado.</p>`;
   a=`<button class="btn" onclick="toast('Solicitud guardada. Te avisaremos al terminar la validación.')">Continuar con mi solicitud</button>`;
   setTimeout(()=>{let n=30,t=1;retryT=setInterval(()=>{n--;const e=$('#cd');if(!e){clearInterval(retryT);return}e.textContent='en 0:'+String(n).padStart(2,'0');if(n<=0){clearInterval(retryT);e.textContent='validado';$('#tries').textContent='2 de 5';toast('SUNAT respondió: el comprobante es válido.')}},1000)},50)}
