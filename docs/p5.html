@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo 5 · Simulador del monto a reembolsar · ReembolsaYa</title><style>:root{
+  --navy:#0F2A4A; --navy2:#173B66; --teal:#0E9F9A; --teal2:#0B807C; --mint:#E3F6F4;
+  --bg:#EEF2F6; --card:#FFFFFF; --ink:#16202B; --muted:#5F6B7A; --line:#DCE3EA;
+  --green:#1C8C4E; --green-bg:#E5F5EC; --amber:#B9770E; --amber-bg:#FDF3DF;
+  --red:#C93838; --red-bg:#FBE9E9; --blue:#2F6FD6; --blue-bg:#E8F0FD;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.stage{min-height:100vh;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 24px;flex-wrap:wrap}
+/* panel lateral del prototipo */
+.info{width:340px;max-width:100%}
+.info .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal2);background:var(--mint);padding:4px 10px;border-radius:99px}
+.info h1{font-size:26px;line-height:1.2;margin:14px 0 8px;color:var(--navy)}
+.info .by{color:var(--muted);font-size:14px;margin-bottom:18px}
+.info .by b{color:var(--ink)}
+.info h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.info ul{list-style:none;display:grid;gap:8px}
+.info li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.info li b{color:var(--navy)}
+.info .hint{font-size:13px;color:var(--muted);margin-top:14px}
+.info .back{display:inline-block;margin-top:18px;font-size:13px;color:var(--teal2);text-decoration:none;font-weight:600}
+/* teléfono */
+.phone{width:390px;height:800px;background:#0c1622;border-radius:48px;padding:12px;box-shadow:0 30px 60px -20px rgba(15,42,74,.45),0 0 0 2px #26364a inset;flex-shrink:0}
+.screen-wrap{width:100%;height:100%;background:var(--bg);border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;background:var(--navy);color:#fff;flex-shrink:0}
+.status .notch{width:110px;height:24px;background:#0c1622;border-radius:0 0 14px 14px;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.appbar{background:var(--navy);color:#fff;padding:10px 18px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.appbar .ttl{font-weight:700;font-size:17px;flex:1}
+.appbar .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.view{display:none;flex:1;overflow-y:auto;padding:18px 18px 24px;flex-direction:column;gap:14px}
+.view.on{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.card h4{font-size:15px;margin-bottom:6px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.h2{font-size:20px;font-weight:800;color:var(--navy);line-height:1.25}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;font-weight:700;background:var(--teal);color:#fff;transition:.15s}
+.btn:hover{background:var(--teal2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.navy{background:var(--navy)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--navy)}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--mint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--teal);background:var(--mint);color:var(--teal2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.pill.g{background:var(--green-bg);color:var(--green)} .pill.a{background:var(--amber-bg);color:var(--amber)}
+.pill.r{background:var(--red-bg);color:var(--red)} .pill.b{background:var(--blue-bg);color:var(--blue)}
+.pill.n{background:#EEF1F5;color:var(--muted)}
+.banner{border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.banner.g{background:var(--green-bg);color:#145c35} .banner.a{background:var(--amber-bg);color:#7a4f08}
+.banner.r{background:var(--red-bg);color:#8d2424} .banner.b{background:var(--blue-bg);color:#1d4a91}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.list{display:grid;gap:10px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:#fff;flex-shrink:0}
+.tabbar button{flex:1;padding:10px 0 14px;font-size:11px;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:3px}
+.tabbar button.on{color:var(--teal2)}
+.toast{position:absolute;left:16px;right:16px;bottom:22px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(140%);transition:.3s;z-index:20;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--mint);border-top-color:var(--teal);animation:spin 0.9s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.kv b{color:var(--navy)}
+.demo{border:1.5px dashed #b8c4d2;border-radius:12px;padding:10px 12px;background:#f8fafc}
+.demo .muted{margin-bottom:8px;display:block}
+.icon{width:20px;height:20px;flex-shrink:0}
+.modal-bg{position:absolute;inset:0;background:rgba(12,22,34,.55);display:none;align-items:flex-end;z-index:30}
+.modal-bg.on{display:flex}
+.modal{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:22px 20px 26px;display:grid;gap:12px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%)}to{transform:none}}
+.res{background:linear-gradient(160deg,#0B807C,#0E9F9A);color:#fff;border-radius:18px;padding:18px;text-align:center}
+.res .v{font-size:38px;font-weight:800;letter-spacing:-.02em;margin:4px 0}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#e3e8ee;margin:10px 0 6px}
+.bar i{display:block;height:100%}
+.leg{display:grid;gap:4px;font-size:12.5px}
+.leg span{display:flex;align-items:center;gap:8px}
+.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ln{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.ln:last-child{border:0}
+.q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:11px;font-weight:800;margin-left:4px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.mrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.mrow .pre{font-weight:700;color:var(--navy)}
+.mrow input{flex:1;font-size:20px;font-weight:700;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px}
+.mrow input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--mint)}
+.new{display:inline-block;background:#FFF4D6;color:#8A5A00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}</style></head>
+<body><div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 5 · Release 1 (MVP)</span>
+    <h1>Simulador del monto a reembolsar</h1>
+    <p class="by">Elaborado por <b>Cristopher Villarroel Andia</b> · Analista de datos y métricas</p>
+    <h3>Historia de usuario</h3>
+    <ul>
+      <li><b>HU-05 · 5 pts</b> — Como asegurado, quiero saber cuánto me devolverán antes de enviar mi solicitud, para decidir si me conviene y no llevarme sorpresas.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint"><b>Mejora tras la prueba de usabilidad:</b> una asegurada no pudo dejar la barra en el monto exacto, así que ahora el monto también se escribe. Cambia el plan, el tipo de atención y el monto pagado. El cálculo aplica el tope del tarifario, el deducible y el porcentaje de cobertura, y explica cada concepto en una línea, como pidieron los asegurados en la validación. Las reglas son supuestos del caso ficticio.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver" style="visibility:hidden">←</button><div class="ttl" id="apptitle">¿Cuánto me devuelven?</div><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E9F9A"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.3 9L22 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="3" fill="#FFD166"/></svg></div></div>
+    <section class="view on" id="sim" data-title="¿Cuánto me devuelven?">
+      <div class="field"><label>Tu plan</label><div class="chips" id="plan"><button class="chip on" data-v="plus">Plan Plus</button><button class="chip" data-v="ese">Plan Esencial</button></div></div>
+      <div class="field"><label for="tipo">Tipo de atención</label><select id="tipo"><option value="amb">Consulta ambulatoria</option><option value="far">Farmacia</option><option value="lab">Laboratorio e imágenes</option><option value="odo">Odontología</option></select></div>
+      <div class="field"><label for="mTxt">Monto que pagaste <span class="new">Nuevo</span></label><div class="mrow"><span class="pre">S/</span><input id="mTxt" type="text" inputmode="decimal" value="180.00" aria-describedby="mHelp"></div><input type="range" id="monto" min="20" max="900" step="1" value="180" aria-label="Ajustar monto con la barra"><div class="small muted" id="mHelp">Escribe el monto exacto de tu comprobante o ajústalo con la barra.</div><div id="mErr" class="small" style="color:var(--red);display:none"></div></div>
+      <div class="res"><div class="small" style="opacity:.9">Te devolveríamos aproximadamente</div><div class="v" id="out"></div><div class="small" style="opacity:.9" id="pct"></div></div>
+      <div class="card"><div class="bar" id="bar"></div><div class="leg" id="leg"></div></div>
+      <div class="card"><h4>Así lo calculamos</h4><div id="lines"></div></div>
+      <div class="banner b">ℹ <span>Monto referencial. El monto final se confirma en la evaluación, según tu plan y tus documentos.</span></div>
+      <button class="btn" onclick="toast('Abriendo el registro de la solicitud con estos datos…')">Solicitar este reembolso</button>
+    </section>
+    <div class="modal-bg" id="mInfo"><div class="modal"><div class="h2" id="iT"></div><p id="iD" class="muted"></p><button class="btn" onclick="modal('mInfo',false)">Entendido</button></div></div>
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<script>function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));const v=document.getElementById(id);if(v)v.scrollTop=0;const t=v&&v.dataset.title;if(t){const e=document.getElementById('apptitle');if(e)e.textContent=t}const ab=document.getElementById('appbar');if(ab)ab.style.display=(v&&v.dataset.noapp!==undefined)?'none':'flex';const b=v&&v.dataset.back;const bb=document.getElementById('backbtn');if(bb){bb.style.visibility=b?'visible':'hidden';bb.onclick=()=>go(b)}}
+function toast(msg,ms){const t=document.getElementById('toast');if(!t)return;t.querySelector('span').textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+function modal(id,on){document.getElementById(id).classList.toggle('on',on!==false)}
+function $(s){return document.querySelector(s)}
+function $$(s){return [...document.querySelectorAll(s)]}
+function soles(n){return 'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c)go(c.dataset.go)});
+
+document.addEventListener('DOMContentLoaded',()=>{const v=document.querySelector('.view.on');if(v)go(v.id)});
+</script><script>const PLAN={plus:{n:'Plan Plus',ded:20,cob:.9},ese:{n:'Plan Esencial',ded:30,cob:.8}};
+const TOPE={amb:150,far:600,lab:350,odo:200};
+const INFO={tope:['Tope del tarifario','Es el monto máximo que Nexo Salud reconoce por ese tipo de atención fuera de la red. Si pagaste más, la diferencia la asumes tú.'],
+ ded:['Deducible','Es un monto fijo que pagas tú en cada atención antes de que la EPS empiece a cubrir. Es como la "primera parte" del gasto.'],
+ cob:['Cobertura (coaseguro)','Es el porcentaje que paga la EPS después del deducible. El resto, llamado coaseguro, lo pagas tú.']};
+let plan='plus';
+$$('#plan .chip').forEach(c=>c.onclick=()=>{$$('#plan .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');plan=c.dataset.v;calc()});
+$('#tipo').onchange=calc;
+$('#monto').oninput=()=>{M=+$('#monto').value;$('#mTxt').value=(+$('#monto').value).toFixed(2);$('#mErr').style.display='none';calc()};
+$('#mTxt').oninput=()=>{const v=parseFloat($('#mTxt').value.replace(',','.'));const e=$('#mErr');
+ if(isNaN(v)||v<=0){e.textContent='Escribe un monto válido, por ejemplo 200 o 200.50.';e.style.display='block';return}
+ if(v>5000){e.textContent='El monto máximo para simular es S/ 5 000.';e.style.display='block';return}
+ e.style.display='none';$('#monto').value=Math.min(Math.max(v,20),900);M=v;calc()};
+let M=180;
+function info(k){$('#iT').textContent=INFO[k][0];$('#iD').textContent=INFO[k][1];modal('mInfo')}
+function calc(){const p=PLAN[plan],m=M,t=TOPE[$('#tipo').value];
+ const rec=Math.min(m,t),exc=m-rec,base=Math.max(rec-p.ded,0),ded=rec-base,dev=+(base*p.cob).toFixed(2),coa=+(base-dev).toFixed(2);
+ $('#out').textContent=soles(dev);$('#pct').textContent=Math.round(dev/m*100)+' % de lo que pagaste · abono estimado en 10 días o menos';
+ const seg=[[dev,'#0E9F9A','Te devolvemos'],[coa,'#8fb3d9','Coaseguro (tu parte)'],[ded,'#F2B544','Deducible'],[exc,'#E07A7A','Exceso sobre el tarifario']];
+ $('#bar').innerHTML=seg.map(s=>s[0]>0?`<i style="width:${s[0]/m*100}%;background:${s[1]}"></i>`:'').join('');
+ $('#leg').innerHTML=seg.map(s=>`<span><i style="background:${s[1]}"></i>${s[2]}: <b>${soles(s[0])}</b></span>`).join('');
+ $('#lines').innerHTML=`<div class="ln"><span>Pagaste</span><b>${soles(m)}</b></div>
+ <div class="ln"><span>Tope del tarifario<button class="q" onclick="info('tope')">?</button></span><b>${soles(t)}</b></div>
+ <div class="ln"><span>Monto reconocido</span><b>${soles(rec)}</b></div>
+ <div class="ln"><span>− Deducible<button class="q" onclick="info('ded')">?</button></span><b>${soles(ded)}</b></div>
+ <div class="ln"><span>× Cobertura ${Math.round(p.cob*100)} %<button class="q" onclick="info('cob')">?</button></span><b>${soles(dev)}</b></div>`}
+calc();</script></body></html>

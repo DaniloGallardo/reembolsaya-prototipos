@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo 1 · Ingreso seguro y validación en SUNAT · ReembolsaYa</title><style>:root{
+  --navy:#0F2A4A; --navy2:#173B66; --teal:#0E9F9A; --teal2:#0B807C; --mint:#E3F6F4;
+  --bg:#EEF2F6; --card:#FFFFFF; --ink:#16202B; --muted:#5F6B7A; --line:#DCE3EA;
+  --green:#1C8C4E; --green-bg:#E5F5EC; --amber:#B9770E; --amber-bg:#FDF3DF;
+  --red:#C93838; --red-bg:#FBE9E9; --blue:#2F6FD6; --blue-bg:#E8F0FD;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.stage{min-height:100vh;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 24px;flex-wrap:wrap}
+/* panel lateral del prototipo */
+.info{width:340px;max-width:100%}
+.info .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal2);background:var(--mint);padding:4px 10px;border-radius:99px}
+.info h1{font-size:26px;line-height:1.2;margin:14px 0 8px;color:var(--navy)}
+.info .by{color:var(--muted);font-size:14px;margin-bottom:18px}
+.info .by b{color:var(--ink)}
+.info h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.info ul{list-style:none;display:grid;gap:8px}
+.info li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.info li b{color:var(--navy)}
+.info .hint{font-size:13px;color:var(--muted);margin-top:14px}
+.info .back{display:inline-block;margin-top:18px;font-size:13px;color:var(--teal2);text-decoration:none;font-weight:600}
+/* teléfono */
+.phone{width:390px;height:800px;background:#0c1622;border-radius:48px;padding:12px;box-shadow:0 30px 60px -20px rgba(15,42,74,.45),0 0 0 2px #26364a inset;flex-shrink:0}
+.screen-wrap{width:100%;height:100%;background:var(--bg);border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;background:var(--navy);color:#fff;flex-shrink:0}
+.status .notch{width:110px;height:24px;background:#0c1622;border-radius:0 0 14px 14px;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.appbar{background:var(--navy);color:#fff;padding:10px 18px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.appbar .ttl{font-weight:700;font-size:17px;flex:1}
+.appbar .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.view{display:none;flex:1;overflow-y:auto;padding:18px 18px 24px;flex-direction:column;gap:14px}
+.view.on{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.card h4{font-size:15px;margin-bottom:6px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.h2{font-size:20px;font-weight:800;color:var(--navy);line-height:1.25}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;font-weight:700;background:var(--teal);color:#fff;transition:.15s}
+.btn:hover{background:var(--teal2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.navy{background:var(--navy)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--navy)}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--mint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--teal);background:var(--mint);color:var(--teal2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.pill.g{background:var(--green-bg);color:var(--green)} .pill.a{background:var(--amber-bg);color:var(--amber)}
+.pill.r{background:var(--red-bg);color:var(--red)} .pill.b{background:var(--blue-bg);color:var(--blue)}
+.pill.n{background:#EEF1F5;color:var(--muted)}
+.banner{border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.banner.g{background:var(--green-bg);color:#145c35} .banner.a{background:var(--amber-bg);color:#7a4f08}
+.banner.r{background:var(--red-bg);color:#8d2424} .banner.b{background:var(--blue-bg);color:#1d4a91}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.list{display:grid;gap:10px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:#fff;flex-shrink:0}
+.tabbar button{flex:1;padding:10px 0 14px;font-size:11px;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:3px}
+.tabbar button.on{color:var(--teal2)}
+.toast{position:absolute;left:16px;right:16px;bottom:22px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(140%);transition:.3s;z-index:20;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--mint);border-top-color:var(--teal);animation:spin 0.9s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.kv b{color:var(--navy)}
+.demo{border:1.5px dashed #b8c4d2;border-radius:12px;padding:10px 12px;background:#f8fafc}
+.demo .muted{margin-bottom:8px;display:block}
+.icon{width:20px;height:20px;flex-shrink:0}
+.modal-bg{position:absolute;inset:0;background:rgba(12,22,34,.55);display:none;align-items:flex-end;z-index:30}
+.modal-bg.on{display:flex}
+.modal{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:22px 20px 26px;display:grid;gap:12px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%)}to{transform:none}}
+.otp{display:flex;gap:8px;justify-content:center}
+.otp input{width:44px;height:54px;text-align:center;font-size:22px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.otp input:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px var(--mint)}
+.hero{background:linear-gradient(160deg,var(--navy),#1d4f86);color:#fff;border-radius:18px;padding:18px}
+.hero .h2{color:#fff}
+.res-ico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 6px}
+.secure{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);justify-content:center}</style></head>
+<body><div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 1 · Release 1 (MVP)</span>
+    <h1>Ingreso seguro y validación del comprobante en SUNAT</h1>
+    <p class="by">Elaborado por <b>Danilo Gallardo Alcántara</b> · Especialista en seguridad</p>
+    <h3>Historias de usuario</h3>
+    <ul>
+      <li><b>HU-11 · 3 pts</b> — Iniciar sesión con DNI y un código de un solo uso enviado al celular.</li>
+      <li><b>HU-03 · 8 pts</b> — Validar el comprobante en SUNAT antes de enviarlo (válido, a nombre de otro RUC o pendiente).</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint">Ingresa con cualquier DNI de 8 dígitos y la contraseña <b>Demo2026</b>. El código de verificación de prueba es <b>482913</b>. En la validación elige uno de los tres escenarios de los criterios de aceptación. Para el cierre por inactividad (CA3 de la HU-11), pulsa <b>Simular 10 minutos sin uso</b> en la tarjeta «Sesión segura»: no hace falta esperar.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver">←</button><div class="ttl" id="apptitle">ReembolsaYa</div><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E9F9A"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.3 9L22 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="3" fill="#FFD166"/></svg></div></div>
+
+    <!-- 1. Inicio de sesión -->
+    <section class="view on" id="login" data-noapp style="background:#fff;padding-top:28px">
+      <div class="logo" style="color:var(--navy);font-size:22px"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E9F9A"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.3 9L22 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="3" fill="#FFD166"/></svg> ReembolsaYa</div>
+      <p class="muted">Nexo Salud EPS · Reembolsos simples y transparentes</p>
+      <div class="field"><label for="dni">DNI del asegurado titular</label><input id="dni" inputmode="numeric" maxlength="8" placeholder="Ej. 45781236" value="45781236"></div>
+      <div class="field"><label for="pwd">Contraseña</label><input id="pwd" type="password" value="Demo2026"></div>
+      <div id="idleMsg" class="banner a" style="display:none">🔒 <span>Tu sesión se cerró tras 10 minutos sin uso para proteger tus datos de salud. Ingresa de nuevo para continuar.</span></div>
+      <div id="loginErr" class="banner r" style="display:none">DNI o contraseña incorrectos. Te quedan 2 intentos antes de bloquear el acceso por 15 minutos.</div>
+      <button class="btn" onclick="login()">Ingresar</button>
+      <button class="btn ghost" onclick="toast('Te enviamos un enlace para cambiar tu contraseña a tu correo registrado.')">Olvidé mi contraseña</button>
+      <div class="sep"></div>
+      <div class="secure"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Conexión cifrada · Tus datos de salud están protegidos (Ley N.° 29733)</div>
+    </section>
+
+    <!-- 2. Código de verificación -->
+    <section class="view" id="otp" data-noapp style="background:#fff;padding-top:28px">
+      <div class="h2">Verifica que eres tú</div>
+      <p class="muted">Enviamos un código de 6 dígitos por SMS al celular terminado en <b>•••• 482</b>. Vence en <b id="otpTimer">04:59</b>.</p>
+      <div class="otp" id="otpBox"></div>
+      <div id="otpErr" class="banner r" style="display:none">El código no es correcto. Revisa el SMS e inténtalo otra vez.</div>
+      <button class="btn" onclick="checkOtp()">Verificar</button>
+      <button class="btn ghost" onclick="fillOtp()">Usar el código de prueba</button>
+      <p class="muted center small">¿No te llegó? Podrás pedir un nuevo código en 60 segundos.</p>
+    </section>
+
+    <!-- 3. Inicio -->
+    <section class="view" id="home" data-title="Inicio">
+      <div class="hero">
+        <p class="small" style="opacity:.8">Hola,</p>
+        <div class="h2">Carla Mendoza Ríos</div>
+        <p class="small" style="opacity:.85;margin-top:4px">Plan Plus · Titular · 2 derechohabientes</p>
+      </div>
+      <div class="card">
+        <h4>Antes de enviar tu reembolso</h4>
+        <p class="muted">Comprueba en segundos si tu factura o boleta es válida en SUNAT y está a nombre de quien corresponde.</p>
+        <button class="btn" style="margin-top:12px" data-go="form">Validar mi comprobante</button>
+      </div>
+      <div class="card">
+        <div class="row between"><h4 style="margin:0">Sesión segura</h4><span class="pill g">Activa</span></div>
+        <p class="muted">Último ingreso: hoy 9:40 desde este celular. La sesión se cierra sola tras 10 minutos sin uso.</p>
+        <button class="btn ghost" style="margin-top:10px" onclick="cerrarSesion(true)">Simular 10 minutos sin uso</button>
+      </div>
+    </section>
+
+    <!-- 4. Formulario del comprobante -->
+    <section class="view" id="form" data-title="Validar comprobante" data-back="home">
+      <div class="demo"><span class="muted small">Escenario de prueba (criterios de aceptación de la HU-03)</span>
+        <div class="chips" id="scen">
+          <button class="chip on" data-s="ok">CA1 · Comprobante válido</button>
+          <button class="chip" data-s="ruc">CA2 · A nombre de otro RUC</button>
+          <button class="chip" data-s="down">CA3 · SUNAT no responde</button>
+        </div></div>
+      <div class="field"><label>Tipo de comprobante</label><select id="tipo"><option>Factura electrónica</option><option>Boleta de venta electrónica</option><option>Recibo por honorarios electrónico</option></select></div>
+      <div class="field"><label>RUC del emisor (clínica o farmacia)</label><input id="rucE" value="20517738204"></div>
+      <div class="row"><div class="field" style="flex:1"><label>Serie</label><input id="serie" value="F001"></div><div class="field" style="flex:1.4"><label>Número</label><input id="num" value="004512"></div></div>
+      <div class="row"><div class="field" style="flex:1"><label>Fecha de emisión</label><input id="fec" value="02/12/2026"></div><div class="field" style="flex:1"><label>Importe total</label><input id="imp" value="S/ 180.00"></div></div>
+      <div class="field"><label>RUC del adquiriente (a nombre de)</label><input id="rucA" value="20601234561"></div>
+      <button class="btn" onclick="validar()">Consultar en SUNAT</button>
+    </section>
+
+    <!-- 5. Consultando -->
+    <section class="view" id="wait" data-title="Validar comprobante">
+      <div style="margin-top:120px" class="center"><div class="spinner"></div><p style="margin-top:16px;font-weight:700;color:var(--navy)">Consultando a SUNAT…</p><p class="muted">Verificamos el comprobante con el servicio de consulta de validez de comprobantes electrónicos.</p></div>
+    </section>
+
+    <!-- 6. Resultado -->
+    <section class="view" id="res" data-title="Resultado" data-back="form">
+      <div class="card center" id="resCard"></div>
+      <div class="card" id="resDet"></div>
+      <div id="resAct" class="list"></div>
+    </section>
+
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<script>function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));const v=document.getElementById(id);if(v)v.scrollTop=0;const t=v&&v.dataset.title;if(t){const e=document.getElementById('apptitle');if(e)e.textContent=t}const ab=document.getElementById('appbar');if(ab)ab.style.display=(v&&v.dataset.noapp!==undefined)?'none':'flex';const b=v&&v.dataset.back;const bb=document.getElementById('backbtn');if(bb){bb.style.visibility=b?'visible':'hidden';bb.onclick=()=>go(b)}}
+function toast(msg,ms){const t=document.getElementById('toast');if(!t)return;t.querySelector('span').textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+function modal(id,on){document.getElementById(id).classList.toggle('on',on!==false)}
+function $(s){return document.querySelector(s)}
+function $$(s){return [...document.querySelectorAll(s)]}
+function soles(n){return 'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c)go(c.dataset.go)});
+
+document.addEventListener('DOMContentLoaded',()=>{const v=document.querySelector('.view.on');if(v)go(v.id)});
+</script><script>let esc='ok', retryT=null;
+$$('#scen .chip').forEach(c=>c.onclick=()=>{$$('#scen .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');esc=c.dataset.s;$('#rucA').value=esc==='ruc'?'10457812369':'20601234561'});
+function login(){const d=$('#dni').value.trim(),p=$('#pwd').value;if(!/^\d{8}$/.test(d)||p!=='Demo2026'){$('#loginErr').style.display='flex';return}$('#loginErr').style.display='none';go('otp');buildOtp();startTimer()}
+function buildOtp(){const b=$('#otpBox');b.innerHTML='';for(let i=0;i<6;i++){const x=document.createElement('input');x.maxLength=1;x.inputMode='numeric';x.oninput=()=>{if(x.value&&x.nextSibling)x.nextSibling.focus()};b.appendChild(x)}b.firstChild.focus()}
+function fillOtp(){'482913'.split('').forEach((d,i)=>$$('#otpBox input')[i].value=d)}
+let tm;function startTimer(){let s=299;clearInterval(tm);tm=setInterval(()=>{s--;$('#otpTimer').textContent='0'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)clearInterval(tm)},1000)}
+function checkOtp(){const v=$$('#otpBox input').map(i=>i.value).join('');if(v!=='482913'){$('#otpErr').style.display='flex';return}clearInterval(tm);go('home');$('#idleMsg').style.display='none';armarInactividad();document.querySelector('.status').style.background='var(--navy)';toast('Ingreso verificado con doble factor.')}
+function validar(){go('wait');clearInterval(retryT);setTimeout(()=>{render();go('res')},1400)}
+function render(){const s=$('#serie').value+'-'+$('#num').value;let c,d,a;
+ if(esc==='ok'){c=`<div class="res-ico" style="background:var(--green-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1C8C4E" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><div class="h2">Comprobante válido</div><p class="muted">SUNAT confirma que el comprobante existe y está aceptado.</p><span class="pill g" style="margin-top:8px">Válido en SUNAT</span>`;
+  d=`<div class="kv"><span>Comprobante</span><b>${s}</b></div><div class="kv"><span>Emisor</span><b>Clínica San Gabriel S.A.C.</b></div><div class="kv"><span>A nombre de</span><b>Nexo Salud S.A. EPS ✓</b></div><div class="kv"><span>Importe</span><b>${$('#imp').value}</b></div><div class="kv"><span>Estado en SUNAT</span><b style="color:var(--green)">Aceptado</b></div>`;
+  a=`<button class="btn" onclick="toast('Comprobante adjuntado a tu solicitud de reembolso.')">Usar este comprobante</button>`}
+ else if(esc==='ruc'){c=`<div class="res-ico" style="background:var(--red-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C93838" stroke-width="3"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div class="h2">El comprobante no está a nombre de la EPS</div><p class="muted">Es válido en SUNAT, pero fue emitido a nombre de otra persona o empresa.</p><span class="pill r" style="margin-top:8px">No se puede usar</span>`;
+  d=`<div class="kv"><span>A nombre de</span><b style="color:var(--red)">RUC ${$('#rucA').value}</b></div><div class="kv"><span>Debe estar a nombre de</span><b>Nexo Salud S.A. EPS</b></div><div class="kv"><span>RUC correcto</span><b>20601234561</b></div><div class="banner a" style="margin-top:8px">Pide a la clínica que anule este comprobante y emita una factura a nombre de Nexo Salud S.A. EPS. Muestra este mensaje en caja.</div>`;
+  a=`<button class="btn" onclick="toast('Datos de facturación copiados: Nexo Salud S.A. EPS · RUC 20601234561')">Copiar datos de facturación</button><button class="btn ghost" data-go="form">Validar otro comprobante</button>`}
+ else{c=`<div class="res-ico" style="background:var(--amber-bg)"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#B9770E" stroke-width="3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="h2">Validación pendiente</div><p class="muted">SUNAT no respondió a tiempo. Tu comprobante quedó guardado y lo validaremos automáticamente.</p><span class="pill a" style="margin-top:8px">Pendiente</span>`;
+  d=`<div class="kv"><span>Comprobante</span><b>${s}</b></div><div class="kv"><span>Próximo reintento</span><b id="cd">en 0:30</b></div><div class="kv"><span>Intentos</span><b id="tries">1 de 5</b></div><p class="muted" style="margin-top:6px">Puedes continuar con tu solicitud; te avisaremos por WhatsApp cuando el comprobante quede validado.</p>`;
+  a=`<button class="btn" onclick="toast('Solicitud guardada. Te avisaremos al terminar la validación.')">Continuar con mi solicitud</button>`;
+  setTimeout(()=>{let n=30,t=1;retryT=setInterval(()=>{n--;const e=$('#cd');if(!e){clearInterval(retryT);return}e.textContent='en 0:'+String(n).padStart(2,'0');if(n<=0){clearInterval(retryT);e.textContent='validado';$('#tries').textContent='2 de 5';toast('SUNAT respondió: el comprobante es válido.')}},1000)},50)}
+ $('#resCard').innerHTML=c;$('#resDet').innerHTML=d;$('#resAct').innerHTML=a}
+// CA3 de la HU-11: cierre de sesión tras 10 minutos sin uso
+const LIMITE_INACTIVIDAD=10*60*1000;let idleT=null,sesion=false;
+function armarInactividad(){sesion=true;clearTimeout(idleT);idleT=setTimeout(()=>cerrarSesion(false),LIMITE_INACTIVIDAD)}
+['click','keydown','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(sesion)armarInactividad()},{passive:true,capture:true}));
+function cerrarSesion(simulado){sesion=false;clearTimeout(idleT);clearInterval(retryT);document.querySelector('.status').style.background='';$('#pwd').value='';$('#idleMsg').style.display='flex';go('login');toast(simulado?'Simulación: pasaron 10 minutos sin uso y la sesión se cerró.':'Tu sesión se cerró por inactividad.')}</script></body></html>

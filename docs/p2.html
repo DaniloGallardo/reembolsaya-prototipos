@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototipo 2 · Requisitos por tipo de atención y registro · ReembolsaYa</title><style>:root{
+  --navy:#0F2A4A; --navy2:#173B66; --teal:#0E9F9A; --teal2:#0B807C; --mint:#E3F6F4;
+  --bg:#EEF2F6; --card:#FFFFFF; --ink:#16202B; --muted:#5F6B7A; --line:#DCE3EA;
+  --green:#1C8C4E; --green-bg:#E5F5EC; --amber:#B9770E; --amber-bg:#FDF3DF;
+  --red:#C93838; --red-bg:#FBE9E9; --blue:#2F6FD6; --blue-bg:#E8F0FD;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit;color:inherit}
+.stage{min-height:100vh;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 24px;flex-wrap:wrap}
+/* panel lateral del prototipo */
+.info{width:340px;max-width:100%}
+.info .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal2);background:var(--mint);padding:4px 10px;border-radius:99px}
+.info h1{font-size:26px;line-height:1.2;margin:14px 0 8px;color:var(--navy)}
+.info .by{color:var(--muted);font-size:14px;margin-bottom:18px}
+.info .by b{color:var(--ink)}
+.info h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px}
+.info ul{list-style:none;display:grid;gap:8px}
+.info li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.info li b{color:var(--navy)}
+.info .hint{font-size:13px;color:var(--muted);margin-top:14px}
+.info .back{display:inline-block;margin-top:18px;font-size:13px;color:var(--teal2);text-decoration:none;font-weight:600}
+/* teléfono */
+.phone{width:390px;height:800px;background:#0c1622;border-radius:48px;padding:12px;box-shadow:0 30px 60px -20px rgba(15,42,74,.45),0 0 0 2px #26364a inset;flex-shrink:0}
+.screen-wrap{width:100%;height:100%;background:var(--bg);border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-size:13px;font-weight:600;background:var(--navy);color:#fff;flex-shrink:0}
+.status .notch{width:110px;height:24px;background:#0c1622;border-radius:0 0 14px 14px;position:absolute;left:50%;transform:translateX(-50%);top:0}
+.appbar{background:var(--navy);color:#fff;padding:10px 18px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.appbar .ttl{font-weight:700;font-size:17px;flex:1}
+.appbar .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:16px;letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.view{display:none;flex:1;overflow-y:auto;padding:18px 18px 24px;flex-direction:column;gap:14px}
+.view.on{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--r);padding:16px;border:1px solid var(--line)}
+.card h4{font-size:15px;margin-bottom:6px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.h2{font-size:20px;font-weight:800;color:var(--navy);line-height:1.25}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 16px;border-radius:12px;font-weight:700;background:var(--teal);color:#fff;transition:.15s}
+.btn:hover{background:var(--teal2)}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--teal)}
+.btn.navy{background:var(--navy)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--navy)}
+.field input,.field select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--mint)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:600}
+.chip.on{border-color:var(--teal);background:var(--mint);color:var(--teal2)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.pill.g{background:var(--green-bg);color:var(--green)} .pill.a{background:var(--amber-bg);color:var(--amber)}
+.pill.r{background:var(--red-bg);color:var(--red)} .pill.b{background:var(--blue-bg);color:var(--blue)}
+.pill.n{background:#EEF1F5;color:var(--muted)}
+.banner{border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.banner.g{background:var(--green-bg);color:#145c35} .banner.a{background:var(--amber-bg);color:#7a4f08}
+.banner.r{background:var(--red-bg);color:#8d2424} .banner.b{background:var(--blue-bg);color:#1d4a91}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.list{display:grid;gap:10px}
+.tabbar{display:flex;border-top:1px solid var(--line);background:#fff;flex-shrink:0}
+.tabbar button{flex:1;padding:10px 0 14px;font-size:11px;font-weight:600;color:var(--muted);display:grid;justify-items:center;gap:3px}
+.tabbar button.on{color:var(--teal2)}
+.toast{position:absolute;left:16px;right:16px;bottom:22px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 10px 30px rgba(0,0,0,.25);transform:translateY(140%);transition:.3s;z-index:20;display:flex;gap:10px;align-items:center}
+.toast.on{transform:none}
+.spinner{width:42px;height:42px;border-radius:50%;border:4px solid var(--mint);border-top-color:var(--teal);animation:spin 0.9s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.center{text-align:center}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:6px 0}
+.kv b{color:var(--navy)}
+.demo{border:1.5px dashed #b8c4d2;border-radius:12px;padding:10px 12px;background:#f8fafc}
+.demo .muted{margin-bottom:8px;display:block}
+.icon{width:20px;height:20px;flex-shrink:0}
+.modal-bg{position:absolute;inset:0;background:rgba(12,22,34,.55);display:none;align-items:flex-end;z-index:30}
+.modal-bg.on{display:flex}
+.modal{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:22px 20px 26px;display:grid;gap:12px;animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%)}to{transform:none}}
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.opt.on{border-color:var(--teal);background:var(--mint)}
+.opt .em{width:38px;height:38px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.opt b{display:block;color:var(--navy);font-size:14.5px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border:0}
+.check .n{width:24px;height:24px;border-radius:50%;background:var(--mint);color:var(--teal2);font-weight:800;font-size:12px;display:grid;place-items:center;flex-shrink:0}
+.slot{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed var(--line);border-radius:12px;padding:11px 12px}
+.slot.ok{border-style:solid;border-color:#b8e3c9;background:var(--green-bg)}
+.slot .t{flex:1;font-size:14px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--teal)}
+.new{display:inline-block;background:#FFF4D6;color:#8A5A00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}</style></head>
+<body><div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 2 · Release 1 (MVP)</span>
+    <h1>Requisitos según el tipo de atención y registro de la solicitud</h1>
+    <p class="by">Elaborado por <b>Ernesto Arbulú Chumbipuma</b> · Product Owner</p>
+    <h3>Historias de usuario</h3>
+    <ul>
+      <li><b>HU-01 · 3 pts</b> — Ver los documentos que necesito según mi tipo de atención y si estoy dentro del plazo de 90 días.</li>
+      <li><b>HU-04 · 5 pts</b> — Registrar la solicitud con los datos de la atención y adjuntar los documentos en un solo flujo.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint"><b>Mejora tras la prueba de usabilidad:</b> una asegurada no sabía qué era el «CMP», así que ahora el campo lo explica en lenguaje simple y es opcional. Elige el paciente y el tipo de atención. Prueba la fecha <b>01/08/2026</b> para ver el aviso de fuera de plazo (CA3) y una fecha reciente para continuar.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver">←</button><div class="ttl" id="apptitle">Nuevo reembolso</div><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0E9F9A"/><path d="M9 23V9h7.2a4.6 4.6 0 0 1 1.3 9L22 23" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="9" r="3" fill="#FFD166"/></svg></div></div>
+
+    <section class="view on" id="s1" data-title="Nuevo reembolso">
+      <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="h2">¿Para quién es el reembolso?</div>
+      <div class="list" id="pac">
+        <button class="opt on" data-v="Carla Mendoza Ríos (titular)"><span class="em">👩</span><span><b>Carla Mendoza Ríos</b><span class="muted">Titular · Plan Plus</span></span></button>
+        <button class="opt" data-v="Mateo Ríos Mendoza (hijo)"><span class="em">🧒</span><span><b>Mateo Ríos Mendoza</b><span class="muted">Derechohabiente · 6 años</span></span></button>
+      </div>
+      <div class="h2" style="margin-top:6px">¿Qué tipo de atención fue?</div>
+      <div class="list" id="tipos"></div>
+      <button class="btn" id="b1" disabled data-go="s2">Continuar</button>
+    </section>
+
+    <section class="view" id="s2" data-title="Fecha de atención" data-back="s1">
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="h2">¿Cuándo te atendieron?</div>
+      <p class="muted">Tienes hasta 90 días calendario desde la atención para presentar el reembolso.</p>
+      <div class="field"><label for="fa">Fecha de atención (dd/mm/aaaa)</label><input id="fa" value="28/11/2026" inputmode="numeric"></div>
+      <div id="plazo"></div>
+      <button class="btn" id="b2" onclick="toReq()">Ver documentos necesarios</button>
+    </section>
+
+    <section class="view" id="s3" data-title="Documentos necesarios" data-back="s2">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="h2" id="reqT"></div>
+      <div class="card" id="reqL"></div>
+      <div class="banner b">💡 <span>Pide la factura a nombre de <b>Nexo Salud S.A. EPS</b> (RUC 20601234561). Así evitas la observación más frecuente.</span></div>
+      <button class="btn" data-go="s4">Tengo todo, registrar solicitud</button>
+      <button class="btn ghost" onclick="toast('Guardamos la lista en Mis pendientes y te la enviamos por WhatsApp.')">Guardar lista para después</button>
+    </section>
+
+    <section class="view" id="s4" data-title="Datos de la atención" data-back="s3">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="field"><label>Clínica, centro médico o farmacia</label><input id="ip" value="Clínica San Gabriel S.A.C."></div>
+      <div class="field"><label for="md">Médico que te atendió <span class="new">Nuevo</span></label><input id="md" value="Dra. Ana Torres · CMP 045812"><div class="small muted" style="margin-top:4px">Escribe el nombre del médico. El <b>CMP</b> es su número de colegiatura en el Colegio Médico del Perú y aparece en su sello; si no lo tienes, déjalo en blanco y lo buscamos por ti.</div></div>
+      <div class="field"><label>Monto pagado</label><input id="mo" value="S/ 180.00"></div>
+      <div class="h2" style="font-size:16px">Adjunta tus documentos</div>
+      <div class="list" id="slots"></div>
+      <button class="btn" id="b4" disabled onclick="resumen()">Revisar y enviar</button>
+    </section>
+
+    <section class="view" id="s5" data-title="Confirma tu solicitud" data-back="s4">
+      <div class="card" id="sum"></div>
+      <label class="row small muted" style="align-items:flex-start"><input type="checkbox" id="dj" style="margin-top:3px"> Declaro que la información y los documentos son verdaderos y autorizo el tratamiento de mis datos de salud para evaluar este reembolso.</label>
+      <button class="btn" onclick="enviar()">Enviar solicitud</button>
+    </section>
+
+    <section class="view" id="s6" data-title="Solicitud enviada">
+      <div class="center" style="margin-top:40px"><div style="font-size:54px">✅</div><div class="h2">¡Solicitud registrada!</div><p class="muted">Número de solicitud</p><div style="font-size:24px;font-weight:800;color:var(--teal2);letter-spacing:.02em">RY-2026-000128</div></div>
+      <div class="card"><div class="kv"><span>Estado</span><span class="pill b">Recibida</span></div><div class="kv"><span>Te avisaremos por</span><b>WhatsApp y app</b></div><div class="kv"><span>Respuesta estimada</span><b>en 10 días o menos</b></div></div>
+      <button class="btn ghost" onclick="location.reload()">Registrar otro reembolso</button>
+    </section>
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<script>function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));const v=document.getElementById(id);if(v)v.scrollTop=0;const t=v&&v.dataset.title;if(t){const e=document.getElementById('apptitle');if(e)e.textContent=t}const ab=document.getElementById('appbar');if(ab)ab.style.display=(v&&v.dataset.noapp!==undefined)?'none':'flex';const b=v&&v.dataset.back;const bb=document.getElementById('backbtn');if(bb){bb.style.visibility=b?'visible':'hidden';bb.onclick=()=>go(b)}}
+function toast(msg,ms){const t=document.getElementById('toast');if(!t)return;t.querySelector('span').textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+function modal(id,on){document.getElementById(id).classList.toggle('on',on!==false)}
+function $(s){return document.querySelector(s)}
+function $$(s){return [...document.querySelectorAll(s)]}
+function soles(n){return 'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-go]');if(c)go(c.dataset.go)});
+
+document.addEventListener('DOMContentLoaded',()=>{const v=document.querySelector('.view.on');if(v)go(v.id)});
+</script><script>const TIPOS={amb:{e:'🩺',n:'Consulta ambulatoria',d:'Consulta médica fuera de la red',docs:['Comprobante de pago: factura a nombre de Nexo Salud S.A. EPS','Hoja de atención con diagnóstico, fecha, firma y sello del médico (CMP)','Receta, solo si te indicaron medicinas']},
+ far:{e:'💊',n:'Farmacia',d:'Medicinas compradas con receta',docs:['Receta con diagnóstico, fecha, tiempo de tratamiento, firma y sello del médico','Comprobante de pago de la farmacia a nombre de Nexo Salud S.A. EPS']},
+ lab:{e:'🧪',n:'Laboratorio e imágenes',d:'Análisis, rayos X, ecografías',docs:['Orden médica con diagnóstico, firma y sello','Comprobante de pago a nombre de Nexo Salud S.A. EPS','Resultado o informe del examen']},
+ odo:{e:'🦷',n:'Odontología',d:'Consulta y procedimientos dentales',docs:['Comprobante de pago a nombre de Nexo Salud S.A. EPS','Odontograma o informe del procedimiento con firma y sello del odontólogo (COP)']}};
+let tipo=null,pac='Carla Mendoza Ríos (titular)';
+$('#tipos').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button class="opt" data-k="${k}"><span class="em">${t.e}</span><span><b>${t.n}</b><span class="muted">${t.d}</span></span></button>`).join('');
+$$('#tipos .opt').forEach(b=>b.onclick=()=>{$$('#tipos .opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');tipo=b.dataset.k;$('#b1').disabled=false});
+$$('#pac .opt').forEach(b=>b.onclick=()=>{$$('#pac .opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');pac=b.dataset.v});
+const HOY=new Date(2026,11,8);
+function dias(){const m=$('#fa').value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const f=new Date(+m[3],+m[2]-1,+m[1]);return Math.round((HOY-f)/864e5)}
+function plazo(){const d=dias(),p=$('#plazo');if(d===null){p.innerHTML='<div class="banner a">Escribe la fecha con el formato dd/mm/aaaa.</div>';$('#b2').disabled=true;return}
+ if(d<0){p.innerHTML='<div class="banner a">La fecha no puede ser posterior a hoy.</div>';$('#b2').disabled=true;return}
+ if(d>90){p.innerHTML=`<div class="banner r">⛔ <span><b>Fuera de plazo.</b> Tu atención fue hace ${d} días y el plazo es de 90. Si tuviste un motivo justificado, comunícate con la línea de reembolsos.</span></div>`;$('#b2').disabled=true;return}
+ p.innerHTML=`<div class="banner g">✔ <span>Estás dentro del plazo. Te quedan <b>${90-d} días</b> para presentar tu reembolso.</span></div>`;$('#b2').disabled=false}
+$('#fa').oninput=plazo;plazo();
+function toReq(){const t=TIPOS[tipo];$('#reqT').textContent=t.n+': necesitas';$('#reqL').innerHTML=t.docs.map((x,i)=>`<div class="check"><span class="n">${i+1}</span><span>${x}</span></div>`).join('');buildSlots();go('s3')}
+let up={};function buildSlots(){up={};const t=TIPOS[tipo];$('#slots').innerHTML=t.docs.map((x,i)=>`<div class="slot" id="sl${i}"><span>📄</span><span class="t">${x.split(':')[0].split(',')[0]}</span><button class="chip" onclick="subir(${i})">Adjuntar</button></div>`).join('');chk()}
+function subir(i){up[i]=1;const s=$('#sl'+i);s.classList.add('ok');s.querySelector('button').textContent='✔ Listo';chk()}
+function chk(){const t=TIPOS[tipo];const req=t.docs.filter(x=>!/solo si/.test(x)).length;$('#b4').disabled=Object.keys(up).length<req}
+function resumen(){const t=TIPOS[tipo];$('#sum').innerHTML=`<h4>Resumen</h4><div class="kv"><span>Paciente</span><b>${pac}</b></div><div class="kv"><span>Atención</span><b>${t.n}</b></div><div class="kv"><span>Fecha</span><b>${$('#fa').value}</b></div><div class="kv"><span>Lugar</span><b>${$('#ip').value}</b></div><div class="kv"><span>Monto pagado</span><b>${$('#mo').value}</b></div><div class="kv"><span>Documentos</span><b>${Object.keys(up).length} adjuntos</b></div>`;go('s5')}
+function enviar(){if(!$('#dj').checked){toast('Marca la declaración para poder enviar.');return}go('s6')}</script></body></html>
