@@ -1,0 +1,136 @@
+<!--title-->Prototipo 6 · Bandeja prevalidada del analista · ReembolsaYa<!--/title-->
+<!--css-->
+.win{width:1020px;max-width:100%;height:700px;background:#fff;border-radius:14px;box-shadow:0 30px 60px -20px rgba(15,42,74,.4);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line)}
+.wbar{height:38px;background:#e8edf2;display:flex;align-items:center;gap:8px;padding:0 14px;flex-shrink:0}
+.wbar i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.wbar .url{margin-left:14px;background:#fff;border-radius:8px;padding:4px 12px;font-size:12px;color:var(--muted);flex:1;max-width:420px}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 20px;flex-shrink:0}
+.top .who{margin-left:auto;font-size:13px;opacity:.9}
+.main{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
+.left{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:#f8fafc}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.kpi b{font-size:20px;color:var(--navy);display:block}
+.kpi span{font-size:11px;color:var(--muted)}
+.filters{display:flex;gap:6px;padding:0 12px 10px;flex-wrap:wrap}
+.items{overflow-y:auto;padding:0 12px 12px;display:grid;gap:8px;align-content:start}
+.it{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;display:grid;gap:4px}
+.it.sel{border-color:var(--teal);box-shadow:0 0 0 3px var(--mint)}
+.it .r1{display:flex;justify-content:space-between;align-items:center}
+.it .id{font-weight:800;color:var(--navy);font-size:13.5px}
+.right{overflow-y:auto;padding:18px 22px;display:grid;gap:14px;align-content:start}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.ck{display:flex;gap:8px;align-items:center;padding:9px 11px;border-radius:10px;font-size:13px;font-weight:600}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dc{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:12px}
+.dc .pv{height:92px;background:linear-gradient(180deg,#fff 0 22%,#e9eef3 22% 26%,#fff 26% 40%,#e9eef3 40% 44%,#fff 44% 58%,#e9eef3 58% 62%,#fff 62%);border-bottom:1px solid var(--line)}
+.dc div:last-child{padding:6px 8px;font-weight:600;color:var(--navy)}
+.acts{display:flex;gap:10px}
+.acts .btn{width:auto;flex:1;padding:12px}
+.fast{background:linear-gradient(90deg,#E5F5EC,#fff);border:1px solid #b8e3c9;border-radius:12px;padding:10px 14px;font-size:13px}
+.modal-bg{position:fixed}
+#toast{opacity:0;transform:translateY(20px)}#toast.on{opacity:1;transform:none}
+.modal{max-width:520px;margin:auto;border-radius:18px}
+.modal-bg.on{align-items:center}
+.motivo{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px;text-align:left;width:100%;font-size:13.5px}
+.motivo.on{border-color:var(--teal);background:var(--mint)}
+.dc{cursor:zoom-in;transition:box-shadow .15s}.dc:hover{box-shadow:0 0 0 2px var(--teal)}
+.dc .zl{float:right;font-size:11px;color:var(--teal);font-weight:700}
+.dview{background:#eef2f6;border-radius:12px;height:360px;overflow:auto;padding:14px}
+.paper{background:#fff;width:380px;margin:0 auto;padding:18px 20px;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.12);transform-origin:top center;font-size:12px;color:#223;line-height:1.5}
+.paper h5{margin:0 0 6px;font-size:13px;color:#0F2A4A;text-transform:uppercase;letter-spacing:.5px}
+.paper .ln{display:flex;justify-content:space-between;border-bottom:1px dashed #d5dbe3;padding:3px 0}
+.paper .sello{margin-top:14px;display:flex;gap:14px;align-items:center}
+.paper .st{width:74px;height:74px;border:2px solid #2B5DA8;border-radius:50%;color:#2B5DA8;font-size:9px;display:grid;place-items:center;text-align:center;transform:rotate(-12deg);font-weight:700}
+.paper .fm{font-family:"Brush Script MT",cursive;font-size:22px;color:#1d3d7a;border-bottom:1px solid #889;padding:0 10px}
+.paper .miss{color:#C93838;font-weight:700}
+.zbar{display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0}
+.zbar .btn{width:auto;padding:8px 14px}
+<!--/css-->
+<!--body-->
+<div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 6 · Release 1 y 2</span>
+    <h1>Bandeja prevalidada del analista de reembolsos</h1>
+    <p class="by">Elaborado por <b>Lorena Nikol Benites Cubas</b> · Analista de calidad e integraciones</p>
+    <h3>Historias de usuario</h3>
+    <ul>
+      <li><b>HU-12 · 5 pts</b> — Como analista, quiero recibir los expedientes ya prevalidados (SUNAT, documentos y plazo), para revisar solo lo que requiere criterio.</li>
+      <li><b>HU-14 · 5 pts (R2)</b> — Priorizar los expedientes por antigüedad, monto y riesgo.</li>
+      <li><b>HU-15 · 8 pts (R2)</b> — Aprobar por vía rápida los montos bajos, con auditoría por muestreo.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint">Selecciona un expediente, revisa las verificaciones automáticas y elige <b>Aprobar</b> u <b>Observar</b>. Al observar, eliges un motivo del catálogo y el sistema arma el mensaje en lenguaje claro que recibirá el asegurado. <b>Mejora tras la prueba de usabilidad:</b> la analista no podía ampliar los documentos, así que ahora cada documento se abre con un clic y tiene zoom, sin salir de la bandeja.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="win">
+    <div class="wbar"><i style="background:#ff6058"></i><i style="background:#ffbd2e"></i><i style="background:#28c940"></i><span class="url">intranet.nexosalud.pe/reembolsaya/bandeja</span></div>
+    <div class="top"><div class="logo">{{LOGO}} ReembolsaYa · Bandeja de analistas</div><div class="who">Jorge Salazar Quispe · Analista de reembolsos</div></div>
+    <div class="main">
+      <div class="left">
+        <div class="kpis"><div class="kpi"><b id="kP">0</b><span>Pendientes</span></div><div class="kpi"><b id="kV">0</b><span>Prevalidados ✔</span></div><div class="kpi"><b>3,4 d</b><span>Tiempo promedio</span></div></div>
+        <div class="filters" id="flt"><button class="chip on" data-f="all">Todos</button><button class="chip" data-f="fast">Vía rápida</button><button class="chip" data-f="rev">Requiere revisión</button><button class="chip" data-f="aud">Auditoría médica</button></div>
+        <div class="items" id="items"></div>
+      </div>
+      <div class="right" id="det"></div>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="mDoc"><div class="modal" style="max-width:560px">
+  <div class="row between"><div class="h2" id="dTit" style="font-size:18px">Documento</div><span class="pill b" id="dExp"></span></div>
+  <div class="zbar"><button class="btn ghost" onclick="zoom(-1)" aria-label="Alejar">−</button><b id="zPct">100 %</b><button class="btn ghost" onclick="zoom(1)" aria-label="Acercar">+</button><button class="btn ghost" onclick="zoom(0)">Ajustar</button></div>
+  <div class="dview"><div class="paper" id="paper"></div></div>
+  <div class="acts" style="margin-top:12px"><button class="btn" onclick="modal('mDoc',false)">Volver al expediente</button></div>
+</div></div>
+<div class="modal-bg" id="mObs"><div class="modal">
+  <div class="h2">Observar expediente</div>
+  <p class="muted">Elige el motivo. El asegurado recibirá el mensaje en lenguaje claro y podrá corregir solo ese documento.</p>
+  <div class="list" id="motivos"></div>
+  <div class="card" style="background:#f8fafc"><div class="muted small">Mensaje que recibirá el asegurado</div><div id="msg" style="margin-top:6px;font-size:14px"></div></div>
+  <div class="acts"><button class="btn ghost" onclick="modal('mObs',false)">Cancelar</button><button class="btn red" onclick="observar()">Enviar observación</button></div>
+</div></div>
+<div class="toast" id="toast" style="position:fixed;left:auto;right:24px;bottom:24px;width:380px"><span></span></div>
+<!--/body-->
+<!--script-->
+let X=[
+ {id:'RY-2026-000131',p:'Rosa Huamán Torres',t:'Farmacia',m:58.5,d:2,ck:[1,1,1,1],r:'fast',dc:['Comprobante','Receta']},
+ {id:'RY-2026-000128',p:'Carla Mendoza Ríos',t:'Consulta ambulatoria',m:117,d:1,ck:[1,1,1,1],r:'fast',dc:['Comprobante','Hoja de atención','Receta']},
+ {id:'RY-2026-000124',p:'Luis Paredes Soto',t:'Laboratorio e imágenes',m:315,d:3,ck:[1,1,1,0],r:'rev',dc:['Comprobante','Orden médica','Informe']},
+ {id:'RY-2026-000119',p:'María Quispe Llanos',t:'Consulta ambulatoria',m:126,d:4,ck:[1,0,1,1],r:'rev',dc:['Comprobante','Hoja de atención']},
+ {id:'RY-2026-000112',p:'Jorge Vela Ramos',t:'Cirugía ambulatoria',m:2480,d:5,ck:[1,1,1,1],r:'aud',dc:['Factura','Informe operatorio','Epicrisis']}];
+const CK=['Comprobante válido en SUNAT','A nombre de Nexo Salud EPS','Dentro del plazo de 90 días','Documentos completos y legibles'];
+const MOT=[['firma','Receta u hoja sin firma y sello','Tu {doc} no tiene la firma y el sello del médico. Pide que la firmen y sellen y adjunta una foto nueva; no necesitas rehacer tu solicitud.'],
+ ['ruc','Comprobante a nombre de otra persona','Tu comprobante fue emitido a nombre de otra persona. Pide a la clínica uno nuevo a nombre de Nexo Salud S.A. EPS (RUC 20601234561) y adjúntalo.'],
+ ['leg','Documento ilegible','No pudimos leer tu {doc}. Toma una foto nítida, con buena luz y sin sombras, y adjúntala desde la app.'],
+ ['dx','Falta el diagnóstico','Tu {doc} no indica el diagnóstico. Pide al médico que lo agregue y adjunta el documento corregido.']];
+let sel=0,flt='all',mot=0;
+$$('#flt .chip').forEach(c=>c.onclick=()=>{$$('#flt .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');flt=c.dataset.f;draw()});
+function tag(x){return x.r==='fast'?'<span class="pill g">⚡ Vía rápida</span>':x.r==='aud'?'<span class="pill b">Auditoría médica</span>':'<span class="pill a">Requiere revisión</span>'}
+function draw(){const L=X.filter(x=>flt==='all'||x.r===flt);$('#kP').textContent=X.filter(x=>!x.done).length;$('#kV').textContent=X.filter(x=>!x.done&&x.ck.every(Boolean)).length;
+ $('#items').innerHTML=L.map(x=>`<button class="it ${X.indexOf(x)===sel?'sel':''}" onclick="sel=${X.indexOf(x)};draw()"><div class="r1"><span class="id">${x.id}</span>${x.done?'<span class="pill '+(x.done==='ok'?'g':'r')+'">'+(x.done==='ok'?'Aprobado':'Observado')+'</span>':tag(x)}</div><div class="small">${x.p} · ${x.t}</div><div class="r1 small muted"><span>${soles(x.m)}</span><span>hace ${x.d} d</span></div></button>`).join('')||'<p class="muted">Sin expedientes en este filtro.</p>';
+ det()}
+function det(){const x=X[sel];$('#det').innerHTML=`<div class="row between"><div><div class="muted small">${x.id} · recibido hace ${x.d} día(s)</div><div class="h2">${x.p}</div><div class="muted">${x.t} · Monto simulado: <b style="color:var(--navy)">${soles(x.m)}</b></div></div>${tag(x)}</div>
+ ${x.r==='fast'?'<div class="fast">⚡ <b>Vía rápida:</b> monto menor a S/ 300 y todas las verificaciones aprobadas. Se aprueba con un clic; el 10 % se audita por muestreo.</div>':''}
+ ${x.r==='aud'?'<div class="banner b">Monto mayor a S/ 1 500: requiere visto bueno de auditoría médica antes del pago.</div>':''}
+ <div><h4 style="color:var(--navy);margin-bottom:8px">Verificaciones automáticas</h4><div class="checks">${CK.map((c,i)=>`<div class="ck" style="background:${x.ck[i]?'var(--green-bg)':'var(--red-bg)'};color:${x.ck[i]?'var(--green)':'var(--red)'}">${x.ck[i]?'✔':'✖'} ${c}</div>`).join('')}</div></div>
+ <div><h4 style="color:var(--navy);margin-bottom:8px">Documentos</h4><div class="docs">${x.dc.map((d,i)=>`<div class="dc" role="button" tabindex="0" onclick="verDoc(${i})" title="Ver documento con zoom"><div class="pv"></div><div>${d}<span class="zl">🔍 Ver</span></div></div>`).join('')}</div></div>
+ ${x.done?`<div class="banner ${x.done==='ok'?'g':'r'}">${x.done==='ok'?'✔ Aprobado. Se notificó al asegurado por WhatsApp y se envió a Tesorería para el abono.':'⚠ Observado. El asegurado recibió el mensaje y puede corregir desde la app.'}</div>`:
+ `<div class="acts">${x.ck.every(Boolean)?`<button class="btn" onclick="aprobar()">✔ Aprobar ${soles(x.m)}</button><button class="btn ghost" onclick="abrirObs()">Observar</button>`:`<button class="btn red" onclick="abrirObs()">Observar (sugerido)</button><button class="btn ghost" onclick="aprobar()">Aprobar de todos modos</button>`}${x.r==='aud'?'<button class="btn navy" onclick="toast(\'Derivado a auditoría médica.\')">Derivar a auditoría</button>':''}</div>`}`}
+function aprobar(){X[sel].done='ok';toast('Aprobado: '+X[sel].id+'. Aviso enviado al asegurado por WhatsApp.');next()}
+function next(){const n=X.findIndex(x=>!x.done);if(n>=0)sel=n;draw()}
+function abrirObs(){mot=0;const x=X[sel];const doc=x.dc[1]?x.dc[1].toLowerCase():'documento';$('#motivos').innerHTML=MOT.map((m,i)=>`<button class="motivo ${i===0?'on':''}" onclick="pick(${i})"><b>${m[1]}</b></button>`).join('');pick(0);modal('mObs')}
+function pick(i){mot=i;$$('.motivo').forEach((b,k)=>b.classList.toggle('on',k===i));const x=X[sel];$('#msg').textContent='Hola, '+x.p.split(' ')[0]+'. '+MOT[i][2].replace('{doc}',(x.dc[1]||'documento').toLowerCase())}
+function observar(){X[sel].done='obs';modal('mObs',false);toast('Observación enviada en lenguaje claro a '+X[sel].p.split(' ')[0]+'.');next()}
+draw();
+
+// Mejora tras la prueba de usabilidad: visor de documentos con zoom dentro de la bandeja
+let zl=1;
+function zoom(k){zl=k===0?1:Math.min(2.2,Math.max(.6,+(zl+k*.2).toFixed(1)));$('#paper').style.transform='scale('+zl+')';$('#zPct').textContent=Math.round(zl*100)+' %'}
+function verDoc(i){const x=X[sel],d=x.dc[i];$('#dTit').textContent=d;$('#dExp').textContent=x.id;zl=1;zoom(0);
+ const fecha='28/11/2026',dr='Dra. Ana Torres · CMP 045812';
+ const firma=`<div class="sello"><div class="st">CLÍNICA<br>SAN GABRIEL<br>CMP 045812</div><div><div class="fm">A. Torres</div><div class="small muted">Firma y sello del médico</div></div></div>`;
+ let h='';
+ if(/Comprobante|Factura/.test(d)){h=`<h5>${d==='Factura'?'Factura electrónica':'Comprobante electrónico'} F001-000${4210+sel}</h5><div class="ln"><span>Emisor</span><b>Clínica San Gabriel S.A.C.</b></div><div class="ln"><span>Adquiriente</span><b ${x.ck[1]?'':'class="miss"'}>${x.ck[1]?'Nexo Salud S.A. EPS · RUC 20601234561':'RUC 10457812369 (no es la EPS)'}</b></div><div class="ln"><span>Paciente</span><b>${x.p}</b></div><div class="ln"><span>Fecha de emisión</span><b>${fecha}</b></div><div class="ln"><span>Importe total</span><b>${soles(x.m)}</b></div><div class="ln"><span>Estado en SUNAT</span><b style="color:var(--green)">${x.ck[0]?'Aceptado':'No encontrado'}</b></div>`}
+ else{const faltaDx=!x.ck[3]&&/Orden/.test(d);h=`<h5>${d}</h5><div class="ln"><span>Paciente</span><b>${x.p}</b></div><div class="ln"><span>Fecha de atención</span><b>${fecha}</b></div><div class="ln"><span>Médico</span><b>${dr}</b></div><div class="ln"><span>Diagnóstico (CIE-10)</span><b ${faltaDx?'class="miss"':''}>${faltaDx?'No indicado':'J02.9 · Faringitis aguda'}</b></div><div class="ln"><span>Indicación</span><b>${/Receta/.test(d)?'Amoxicilina 500 mg, 1 cada 8 h por 7 días':/Orden/.test(d)?'Hemograma completo y perfil lipídico':'Control en 7 días'}</b></div>${firma}`}
+ $('#paper').innerHTML=h;modal('mDoc')}
+<!--/script-->

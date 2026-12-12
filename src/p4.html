@@ -1,0 +1,90 @@
+<!--title-->Prototipo 4 · Seguimiento, avisos y subsanación · ReembolsaYa<!--/title-->
+<!--css-->
+.req{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px;text-align:left;width:100%}
+.req .id{font-weight:800;color:var(--navy)}
+.tl{position:relative;padding-left:30px;display:grid;gap:16px}
+.tl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+.tl .s{position:relative}
+.tl .s:before{content:"";position:absolute;left:-26px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--line)}
+.tl .s.done:before{background:var(--teal);border-color:var(--teal)}
+.tl .s.now:before{background:#fff;border-color:var(--teal);box-shadow:0 0 0 5px var(--mint)}
+.tl .s.bad:before{background:var(--red);border-color:var(--red)}
+.tl .s b{display:block;color:var(--navy);font-size:14.5px}
+.wa{background:#e9f8ee;border-radius:14px;padding:12px;display:grid;gap:8px}
+.wa .m{background:#fff;border-radius:10px 10px 10px 2px;padding:9px 11px;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.wa .h{display:flex;gap:8px;align-items:center;font-weight:700;color:#127a3c;font-size:13px}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex-shrink:0}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.sw.on{background:var(--teal)} .sw.on:after{left:21px}
+.big{font-size:28px;font-weight:800;color:var(--navy)}
+<!--/css-->
+<!--body-->
+<div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 4 · Release 1 (MVP)</span>
+    <h1>Seguimiento en línea, avisos y subsanación</h1>
+    <p class="by">Elaborado por <b>Luz Vanessa Goicochea Chumbe</b> · Scrum Master</p>
+    <h3>Historias de usuario</h3>
+    <ul>
+      <li><b>HU-06 · 5 pts</b> — Seguir el estado de mi reembolso paso a paso.</li>
+      <li><b>HU-07 · 3 pts</b> — Recibir avisos por WhatsApp y en la app cuando cambia el estado.</li>
+      <li><b>HU-08 · 2 pts</b> — Ver la fecha estimada de abono.</li>
+      <li><b>HU-09 · 2 pts</b> — Entender la observación en lenguaje claro.</li>
+      <li><b>HU-10 · 5 pts</b> — Subsanar solo el documento observado, sin rehacer el trámite.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint">Abre la solicitud observada, corrige la receta y reenvíala. Luego mira cómo avanza el seguimiento y llegan los avisos.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver">←</button><div class="ttl" id="apptitle">Mis reembolsos</div><div class="logo">{{LOGO}}</div></div>
+
+    <section class="view on" id="lista" data-title="Mis reembolsos">
+      <div class="list" id="reqs"></div>
+    </section>
+
+    <section class="view" id="det" data-title="Seguimiento" data-back="lista">
+      <div class="card"><div class="row between"><div><div class="muted small" id="dId"></div><div class="h2" id="dT"></div></div><span id="dPill"></span></div>
+        <div class="sep" style="margin:10px 0"></div>
+        <div class="row between"><div><div class="muted small">Monto estimado</div><div class="big" id="dM"></div></div><div style="text-align:right"><div class="muted small">Abono estimado</div><div style="font-weight:800;color:var(--teal2)" id="dF"></div></div></div></div>
+      <div id="dObs"></div>
+      <div class="card"><h4>Estado de tu trámite</h4><div class="tl" id="tl" style="margin-top:10px"></div></div>
+    </section>
+
+    <section class="view" id="obs" data-title="Corregir documento" data-back="det">
+      <div class="banner r"><span><b>Tu receta no tiene la firma y el sello del médico.</b><br>Sin ellos no podemos confirmar quién te recetó las medicinas.</span></div>
+      <div class="card"><h4>Qué hacer</h4><p class="muted">1. Pide al médico que firme y selle la misma receta, o que te dé una nueva.<br>2. Toma una foto nítida y adjúntala aquí.<br>3. No necesitas volver a subir los demás documentos.</p></div>
+      <div class="card"><div class="row between"><div><b style="color:var(--navy)">Receta médica</b><div class="muted small" id="fixSt">Pendiente de corregir</div></div><button class="chip" id="fixB" onclick="adj()">📷 Adjuntar</button></div></div>
+      <button class="btn" id="reenv" disabled onclick="reenviar()">Reenviar solicitud</button>
+    </section>
+
+    <section class="view" id="avisos" data-title="Avisos" data-back="lista">
+      <div class="card"><div class="row between"><div><b style="color:var(--navy)">Avisos por WhatsApp</b><div class="muted small">Al celular •••• 482</div></div><button class="sw on" onclick="this.classList.toggle('on')" aria-label="WhatsApp"></button></div>
+        <div class="sep" style="margin:10px 0"></div>
+        <div class="row between"><div><b style="color:var(--navy)">Notificaciones en la app</b><div class="muted small">Push en este celular</div></div><button class="sw on" onclick="this.classList.toggle('on')" aria-label="Push"></button></div></div>
+      <div class="wa" id="wa"><div class="h">🟢 WhatsApp · Nexo Salud EPS ✓</div></div>
+    </section>
+
+    <div class="tabbar"><button class="on" data-go="lista" onclick="tab(this)">📋<span>Reembolsos</span></button><button data-go="avisos" onclick="tab(this)">🔔<span>Avisos</span></button><button onclick="toast('Perfil no incluido en este prototipo.')">👤<span>Perfil</span></button></div>
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<!--/body-->
+<!--script-->
+const ST=['Recibida','Prevalidada','En evaluación','Aprobada','Pagada'];
+let R=[{id:'RY-2026-000128',t:'Consulta ambulatoria',m:117,f:'15 dic',i:2,obs:false},{id:'RY-2026-000097',t:'Farmacia',m:212.4,f:'—',i:2,obs:true},{id:'RY-2026-000071',t:'Laboratorio',m:96,f:'pagado el 2 dic',i:4,obs:false}];
+let msgs=['Hola Carla 👋 Recibimos tu solicitud RY-2026-000128. Te avisaremos cada vez que avance.','Tu solicitud RY-2026-000097 tiene una observación: la receta no tiene firma ni sello del médico. Corrígela desde la app, sin rehacer el trámite.','💸 Abonamos S/ 96.00 de tu reembolso RY-2026-000071 en tu cuenta terminada en 7731.'];
+let cur=null;
+function pill(r){if(r.obs)return '<span class="pill r">⚠ Observada</span>';return r.i>=4?'<span class="pill g">✔ Pagada</span>':r.i===3?'<span class="pill g">Aprobada</span>':'<span class="pill b">'+ST[r.i]+'</span>'}
+function lista(){$('#reqs').innerHTML=R.map((r,k)=>`<button class="req" onclick="abrir(${k})"><div class="row between"><span class="id">${r.id}</span>${pill(r)}</div><div class="muted">${r.t} · ${soles(r.m)}</div>${r.obs?'<div class="small" style="color:var(--red);font-weight:600">Corrige 1 documento para continuar →</div>':'<div class="small muted">Abono estimado: '+r.f+'</div>'}</button>`).join('');
+ $('#wa').innerHTML='<div class="h">🟢 WhatsApp · Nexo Salud EPS ✓</div>'+msgs.map(m=>'<div class="m">'+m+'</div>').join('')}
+function abrir(k){cur=k;const r=R[k];$('#dId').textContent=r.id;$('#dT').textContent=r.t;$('#dPill').innerHTML=pill(r);$('#dM').textContent=soles(r.m);$('#dF').textContent=r.obs?'tras corregir':r.f;
+ $('#dObs').innerHTML=r.obs?'<div class="banner r"><span><b>Observada:</b> la receta no tiene la firma y el sello del médico.<br><button class="btn red" style="margin-top:10px" data-go="obs">Corregir ahora</button></span></div>':'';
+ $('#tl').innerHTML=ST.map((s,j)=>{let c=j<r.i?'done':j===r.i?(r.obs?'bad':'now'):'';if(r.i>=4&&j===4)c='done';const sub=j===r.i&&r.obs?'Observada el 5 dic · falta 1 documento':j<r.i||c==='done'?['5 dic, 10:12','5 dic, 10:13 · SUNAT y documentos ✓','6 dic','7 dic','2 dic'][j]:j===r.i?(r.i===3?'Hoy, 11:20 · abono programado':'En curso'):'Pendiente';return `<div class="s ${c}"><b>${s}</b><span class="muted small">${sub}</span></div>`}).join('');go('det')}
+function adj(){$('#fixSt').textContent='Receta firmada y sellada · foto nítida ✔';$('#fixSt').style.color='var(--green)';$('#fixB').textContent='✔ Listo';$('#reenv').disabled=false}
+function reenviar(){const r=R[cur];r.obs=false;r.i=2;r.f='17 dic';msgs.unshift('Gracias, Carla. Recibimos la receta corregida de RY-2026-000097. Tu trámite sigue en evaluación; abono estimado: 17 dic.');lista();abrir(cur);toast('Solicitud reenviada. Continúa en evaluación.');
+ setTimeout(()=>{r.i=3;msgs.unshift('✅ Tu reembolso RY-2026-000097 fue aprobado por '+soles(r.m)+'. Abono estimado: 17 dic.');lista();if(cur!==null&&$('#det').classList.contains('on'))abrir(cur);toast('Nuevo aviso: tu reembolso fue aprobado.')},3500)}
+function tab(b){$$('.tabbar button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+lista();
+<!--/script-->

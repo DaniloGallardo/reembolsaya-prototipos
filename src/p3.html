@@ -1,0 +1,80 @@
+<!--title-->Prototipo 3 · Semáforo de documentos · ReembolsaYa<!--/title-->
+<!--css-->
+.light{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.lamp{background:#1b2633;border-radius:16px;padding:8px;display:grid;gap:7px}
+.lamp i{width:26px;height:26px;border-radius:50%;background:#3a4656;display:block}
+.lamp i.r.on{background:#ff5b5b;box-shadow:0 0 14px #ff5b5b}
+.lamp i.a.on{background:#ffbf3c;box-shadow:0 0 14px #ffbf3c}
+.lamp i.g.on{background:#3ad07a;box-shadow:0 0 14px #3ad07a}
+.doc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px}
+.doc .top{display:flex;gap:10px;align-items:center}
+.thumb{width:46px;height:56px;border-radius:8px;background:repeating-linear-gradient(0deg,#e9eef3 0 6px,#f6f8fa 6px 12px);border:1px solid var(--line);display:grid;place-items:center;font-size:10px;color:var(--muted);flex-shrink:0;overflow:hidden}
+.thumb.blur{filter:blur(1.6px)}
+.thumb.has{background:linear-gradient(180deg,#fff 0 30%,#e9eef3 30% 34%,#fff 34% 46%,#e9eef3 46% 50%,#fff 50% 62%,#e9eef3 62% 66%,#fff 66%)}
+.doc .name{font-weight:700;color:var(--navy);font-size:14px}
+.doc .act{display:flex;gap:8px}
+.doc .act button{flex:1;padding:9px;border-radius:10px;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:#fff}
+.doc .act button.p{background:var(--teal);color:#fff;border-color:var(--teal)}
+.st{font-size:12.5px;font-weight:700}
+<!--/css-->
+<!--body-->
+<div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 3 · Release 1 (MVP)</span>
+    <h1>Semáforo de documentos antes de enviar</h1>
+    <p class="by">Elaborado por <b>Segundo Vicente Carrasco Castro</b> · Investigador UX</p>
+    <h3>Historia de usuario</h3>
+    <ul>
+      <li><b>HU-02 · 5 pts</b> — Como asegurado, quiero que la app revise mis documentos antes de enviarlos, para no ser observado.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint">Sube cada documento con foto nítida o borrosa. Pulsa <b>Revisar</b> con la receta faltante (CA2), sube una foto borrosa (CA3) o completa todo para ver el semáforo en verde (CA1). El color siempre va acompañado de un ícono y un texto, para que el estado se entienda sin depender del color.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver">←</button><div class="ttl" id="apptitle">Revisa tus documentos</div><div class="logo">{{LOGO}}</div></div>
+    <section class="view on" id="main" data-title="Revisa tus documentos">
+      <div class="light" aria-live="polite">
+        <div class="lamp"><i class="r" id="lr"></i><i class="a" id="la"></i><i class="g" id="lg"></i></div>
+        <div><div class="st" id="stT" style="font-size:16px;color:var(--navy)">Aún no revisado</div><div class="muted" id="stD">Adjunta tus documentos y pulsa «Revisar».</div></div>
+      </div>
+      <p class="muted small">Consulta ambulatoria · Clínica San Gabriel · 28/11/2026</p>
+      <div class="list" id="docs"></div>
+      <div id="faltan"></div>
+      <button class="btn navy" onclick="revisar()">Revisar documentos</button>
+      <button class="btn" id="send" disabled onclick="go('ok')">Enviar solicitud</button>
+    </section>
+    <section class="view" id="ok" data-title="Listo" data-back="main">
+      <div class="center" style="margin-top:60px"><div class="lamp" style="display:inline-grid"><i class="r"></i><i class="a"></i><i class="g on"></i></div>
+      <div class="h2" style="margin-top:14px">Solicitud enviada sin observaciones previsibles</div>
+      <p class="muted" style="margin-top:6px">Tus documentos pasaron la revisión. El analista recibirá tu expediente prevalidado.</p></div>
+      <div class="card"><div class="kv"><span>Solicitud</span><b>RY-2026-000128</b></div><div class="kv"><span>Revisión previa</span><span class="pill g">✔ Completa</span></div></div>
+    </section>
+    <div class="modal-bg" id="mBlur"><div class="modal">
+      <div class="h2">📷 La foto se ve borrosa</div>
+      <p class="muted">No podemos leer bien el texto. Tómala otra vez con buena luz, sobre una superficie plana y sin sombras.</p>
+      <div class="thumb blur has" style="width:100%;height:120px"></div>
+      <button class="btn" onclick="retomar()">Tomar la foto de nuevo</button>
+    </div></div>
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<!--/body-->
+<!--script-->
+const D=[{k:'comp',n:'Comprobante de pago',h:'Factura a nombre de Nexo Salud S.A. EPS',req:1},{k:'hoja',n:'Hoja de atención',h:'Con diagnóstico, firma y sello del médico',req:1},{k:'rec',n:'Receta médica',h:'Te recetaron medicinas en esta consulta',req:1}];
+let st={},pend=null,rev=false;
+function draw(){$('#docs').innerHTML=D.map(d=>{const s=st[d.k];const lab=!s?'<span class="pill n">Falta</span>':s==='blur'?'<span class="pill r">✖ Borrosa</span>':'<span class="pill g">✔ Nítida</span>';
+ return `<div class="doc"><div class="top"><div class="thumb ${s?'has':''} ${s==='blur'?'blur':''}">${s?'':'sin foto'}</div><div style="flex:1"><div class="name">${d.n}</div><div class="muted small">${d.h}</div></div>${lab}</div>
+ <div class="act"><button class="p" onclick="foto('${d.k}','ok')">📷 Foto nítida</button><button onclick="foto('${d.k}','blur')">Simular foto borrosa</button></div></div>`}).join('')}
+function foto(k,q){if(q==='blur'){st[k]='blur';pend=k;draw();modal('mBlur');return}st[k]='ok';draw();if(rev)revisar(true)}
+function retomar(){modal('mBlur',false);st[pend]='ok';draw();toast('Foto nítida guardada.');if(rev)revisar(true)}
+function light(c){['r','a','g'].forEach(x=>$('#l'+x).classList.toggle('on',x===c))}
+function revisar(silent){rev=true;const falt=D.filter(d=>!st[d.k]),blur=D.filter(d=>st[d.k]==='blur');
+ if(falt.length||blur.length){light('r');$('#stT').innerHTML='⛔ Falta corregir antes de enviar';$('#stT').style.color='var(--red)';$('#stD').textContent='Si envías así, tu solicitud sería observada.';
+  $('#faltan').innerHTML=`<div class="banner r"><span><b>Qué falta:</b><br>${falt.map(d=>'• '+d.n+' — '+d.h.toLowerCase()).join('<br>')}${blur.map(d=>'<br>• '+d.n+' — la foto está borrosa').join('')}</span></div>`;$('#send').disabled=true;return}
+ light('g');$('#stT').innerHTML='✔ Todo listo para enviar';$('#stT').style.color='var(--green)';$('#stD').textContent='Los documentos están completos y legibles.';$('#faltan').innerHTML='';$('#send').disabled=false;if(!silent)toast('Revisión completa: semáforo en verde.')}
+draw();
+// Estado inicial de demostración: comprobante y hoja listos, receta pendiente (CA2)
+st={comp:'ok',hoja:'ok'};draw();
+<!--/script-->

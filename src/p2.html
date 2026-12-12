@@ -1,0 +1,114 @@
+<!--title-->Prototipo 2 · Requisitos por tipo de atención y registro · ReembolsaYa<!--/title-->
+<!--css-->
+.opt{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.opt.on{border-color:var(--teal);background:var(--mint)}
+.opt .em{width:38px;height:38px;border-radius:10px;background:var(--bg);display:grid;place-items:center;font-size:19px;flex-shrink:0}
+.opt b{display:block;color:var(--navy);font-size:14.5px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border:0}
+.check .n{width:24px;height:24px;border-radius:50%;background:var(--mint);color:var(--teal2);font-weight:800;font-size:12px;display:grid;place-items:center;flex-shrink:0}
+.slot{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed var(--line);border-radius:12px;padding:11px 12px}
+.slot.ok{border-style:solid;border-color:#b8e3c9;background:var(--green-bg)}
+.slot .t{flex:1;font-size:14px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--teal)}
+.new{display:inline-block;background:#FFF4D6;color:#8A5A00;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+<!--/css-->
+<!--body-->
+<div class="stage">
+  <div class="info">
+    <span class="tag">Prototipo 2 · Release 1 (MVP)</span>
+    <h1>Requisitos según el tipo de atención y registro de la solicitud</h1>
+    <p class="by">Elaborado por <b>Ernesto Arbulú Chumbipuma</b> · Product Owner</p>
+    <h3>Historias de usuario</h3>
+    <ul>
+      <li><b>HU-01 · 3 pts</b> — Ver los documentos que necesito según mi tipo de atención y si estoy dentro del plazo de 90 días.</li>
+      <li><b>HU-04 · 5 pts</b> — Registrar la solicitud con los datos de la atención y adjuntar los documentos en un solo flujo.</li>
+    </ul>
+    <h3>Cómo probarlo</h3>
+    <p class="hint"><b>Mejora tras la prueba de usabilidad:</b> una asegurada no sabía qué era el «CMP», así que ahora el campo lo explica en lenguaje simple y es opcional. Elige el paciente y el tipo de atención. Prueba la fecha <b>01/08/2026</b> para ver el aviso de fuera de plazo (CA3) y una fecha reciente para continuar.</p>
+    <a class="back" href="index.html">← Ver los seis prototipos</a>
+  </div>
+  <div class="phone"><div class="screen-wrap">
+    <div class="status"><span>9:41</span><div class="notch"></div><span>5G ▮▮▮</span></div>
+    <div class="appbar" id="appbar"><button class="ic" id="backbtn" aria-label="Volver">←</button><div class="ttl" id="apptitle">Nuevo reembolso</div><div class="logo">{{LOGO}}</div></div>
+
+    <section class="view on" id="s1" data-title="Nuevo reembolso">
+      <div class="steps"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="h2">¿Para quién es el reembolso?</div>
+      <div class="list" id="pac">
+        <button class="opt on" data-v="Carla Mendoza Ríos (titular)"><span class="em">👩</span><span><b>Carla Mendoza Ríos</b><span class="muted">Titular · Plan Plus</span></span></button>
+        <button class="opt" data-v="Mateo Ríos Mendoza (hijo)"><span class="em">🧒</span><span><b>Mateo Ríos Mendoza</b><span class="muted">Derechohabiente · 6 años</span></span></button>
+      </div>
+      <div class="h2" style="margin-top:6px">¿Qué tipo de atención fue?</div>
+      <div class="list" id="tipos"></div>
+      <button class="btn" id="b1" disabled data-go="s2">Continuar</button>
+    </section>
+
+    <section class="view" id="s2" data-title="Fecha de atención" data-back="s1">
+      <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+      <div class="h2">¿Cuándo te atendieron?</div>
+      <p class="muted">Tienes hasta 90 días calendario desde la atención para presentar el reembolso.</p>
+      <div class="field"><label for="fa">Fecha de atención (dd/mm/aaaa)</label><input id="fa" value="28/11/2026" inputmode="numeric"></div>
+      <div id="plazo"></div>
+      <button class="btn" id="b2" onclick="toReq()">Ver documentos necesarios</button>
+    </section>
+
+    <section class="view" id="s3" data-title="Documentos necesarios" data-back="s2">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="h2" id="reqT"></div>
+      <div class="card" id="reqL"></div>
+      <div class="banner b">💡 <span>Pide la factura a nombre de <b>Nexo Salud S.A. EPS</b> (RUC 20601234561). Así evitas la observación más frecuente.</span></div>
+      <button class="btn" data-go="s4">Tengo todo, registrar solicitud</button>
+      <button class="btn ghost" onclick="toast('Guardamos la lista en Mis pendientes y te la enviamos por WhatsApp.')">Guardar lista para después</button>
+    </section>
+
+    <section class="view" id="s4" data-title="Datos de la atención" data-back="s3">
+      <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="field"><label>Clínica, centro médico o farmacia</label><input id="ip" value="Clínica San Gabriel S.A.C."></div>
+      <div class="field"><label for="md">Médico que te atendió <span class="new">Nuevo</span></label><input id="md" value="Dra. Ana Torres · CMP 045812"><div class="small muted" style="margin-top:4px">Escribe el nombre del médico. El <b>CMP</b> es su número de colegiatura en el Colegio Médico del Perú y aparece en su sello; si no lo tienes, déjalo en blanco y lo buscamos por ti.</div></div>
+      <div class="field"><label>Monto pagado</label><input id="mo" value="S/ 180.00"></div>
+      <div class="h2" style="font-size:16px">Adjunta tus documentos</div>
+      <div class="list" id="slots"></div>
+      <button class="btn" id="b4" disabled onclick="resumen()">Revisar y enviar</button>
+    </section>
+
+    <section class="view" id="s5" data-title="Confirma tu solicitud" data-back="s4">
+      <div class="card" id="sum"></div>
+      <label class="row small muted" style="align-items:flex-start"><input type="checkbox" id="dj" style="margin-top:3px"> Declaro que la información y los documentos son verdaderos y autorizo el tratamiento de mis datos de salud para evaluar este reembolso.</label>
+      <button class="btn" onclick="enviar()">Enviar solicitud</button>
+    </section>
+
+    <section class="view" id="s6" data-title="Solicitud enviada">
+      <div class="center" style="margin-top:40px"><div style="font-size:54px">✅</div><div class="h2">¡Solicitud registrada!</div><p class="muted">Número de solicitud</p><div style="font-size:24px;font-weight:800;color:var(--teal2);letter-spacing:.02em">RY-2026-000128</div></div>
+      <div class="card"><div class="kv"><span>Estado</span><span class="pill b">Recibida</span></div><div class="kv"><span>Te avisaremos por</span><b>WhatsApp y app</b></div><div class="kv"><span>Respuesta estimada</span><b>en 10 días o menos</b></div></div>
+      <button class="btn ghost" onclick="location.reload()">Registrar otro reembolso</button>
+    </section>
+    <div class="toast" id="toast"><span></span></div>
+  </div></div>
+</div>
+<!--/body-->
+<!--script-->
+const TIPOS={amb:{e:'🩺',n:'Consulta ambulatoria',d:'Consulta médica fuera de la red',docs:['Comprobante de pago: factura a nombre de Nexo Salud S.A. EPS','Hoja de atención con diagnóstico, fecha, firma y sello del médico (CMP)','Receta, solo si te indicaron medicinas']},
+ far:{e:'💊',n:'Farmacia',d:'Medicinas compradas con receta',docs:['Receta con diagnóstico, fecha, tiempo de tratamiento, firma y sello del médico','Comprobante de pago de la farmacia a nombre de Nexo Salud S.A. EPS']},
+ lab:{e:'🧪',n:'Laboratorio e imágenes',d:'Análisis, rayos X, ecografías',docs:['Orden médica con diagnóstico, firma y sello','Comprobante de pago a nombre de Nexo Salud S.A. EPS','Resultado o informe del examen']},
+ odo:{e:'🦷',n:'Odontología',d:'Consulta y procedimientos dentales',docs:['Comprobante de pago a nombre de Nexo Salud S.A. EPS','Odontograma o informe del procedimiento con firma y sello del odontólogo (COP)']}};
+let tipo=null,pac='Carla Mendoza Ríos (titular)';
+$('#tipos').innerHTML=Object.entries(TIPOS).map(([k,t])=>`<button class="opt" data-k="${k}"><span class="em">${t.e}</span><span><b>${t.n}</b><span class="muted">${t.d}</span></span></button>`).join('');
+$$('#tipos .opt').forEach(b=>b.onclick=()=>{$$('#tipos .opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');tipo=b.dataset.k;$('#b1').disabled=false});
+$$('#pac .opt').forEach(b=>b.onclick=()=>{$$('#pac .opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');pac=b.dataset.v});
+const HOY=new Date(2026,11,8);
+function dias(){const m=$('#fa').value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const f=new Date(+m[3],+m[2]-1,+m[1]);return Math.round((HOY-f)/864e5)}
+function plazo(){const d=dias(),p=$('#plazo');if(d===null){p.innerHTML='<div class="banner a">Escribe la fecha con el formato dd/mm/aaaa.</div>';$('#b2').disabled=true;return}
+ if(d<0){p.innerHTML='<div class="banner a">La fecha no puede ser posterior a hoy.</div>';$('#b2').disabled=true;return}
+ if(d>90){p.innerHTML=`<div class="banner r">⛔ <span><b>Fuera de plazo.</b> Tu atención fue hace ${d} días y el plazo es de 90. Si tuviste un motivo justificado, comunícate con la línea de reembolsos.</span></div>`;$('#b2').disabled=true;return}
+ p.innerHTML=`<div class="banner g">✔ <span>Estás dentro del plazo. Te quedan <b>${90-d} días</b> para presentar tu reembolso.</span></div>`;$('#b2').disabled=false}
+$('#fa').oninput=plazo;plazo();
+function toReq(){const t=TIPOS[tipo];$('#reqT').textContent=t.n+': necesitas';$('#reqL').innerHTML=t.docs.map((x,i)=>`<div class="check"><span class="n">${i+1}</span><span>${x}</span></div>`).join('');buildSlots();go('s3')}
+let up={};function buildSlots(){up={};const t=TIPOS[tipo];$('#slots').innerHTML=t.docs.map((x,i)=>`<div class="slot" id="sl${i}"><span>📄</span><span class="t">${x.split(':')[0].split(',')[0]}</span><button class="chip" onclick="subir(${i})">Adjuntar</button></div>`).join('');chk()}
+function subir(i){up[i]=1;const s=$('#sl'+i);s.classList.add('ok');s.querySelector('button').textContent='✔ Listo';chk()}
+function chk(){const t=TIPOS[tipo];const req=t.docs.filter(x=>!/solo si/.test(x)).length;$('#b4').disabled=Object.keys(up).length<req}
+function resumen(){const t=TIPOS[tipo];$('#sum').innerHTML=`<h4>Resumen</h4><div class="kv"><span>Paciente</span><b>${pac}</b></div><div class="kv"><span>Atención</span><b>${t.n}</b></div><div class="kv"><span>Fecha</span><b>${$('#fa').value}</b></div><div class="kv"><span>Lugar</span><b>${$('#ip').value}</b></div><div class="kv"><span>Monto pagado</span><b>${$('#mo').value}</b></div><div class="kv"><span>Documentos</span><b>${Object.keys(up).length} adjuntos</b></div>`;go('s5')}
+function enviar(){if(!$('#dj').checked){toast('Marca la declaración para poder enviar.');return}go('s6')}
+<!--/script-->
